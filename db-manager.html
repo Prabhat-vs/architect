@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Architect OS - DB Manager</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+    <style>
+        /* --- PREMIUM ADMIN DASHBOARD STYLES --- */
+        :root {
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --bg-card-hover: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --success: #10b981;
+            --success-hover: #059669;
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+            --input-bg: #0b1121;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Top Navbar */
+        .admin-navbar {
+            background-color: var(--bg-card);
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .admin-navbar h1 { margin: 0; font-size: 24px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+        .admin-navbar p { margin: 5px 0 0 40px; font-size: 14px; color: var(--success); font-weight: 600; }
+
+        /* Main Layout */
+        .admin-container {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 30px;
+            padding: 40px;
+            max-width: 1600px;
+            margin: 0 auto;
+            align-items: start;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 800;
+            margin-top: 0;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-main);
+        }
+
+        /* Form Card */
+        .shop-form-card {
+            background-color: var(--bg-card);
+            padding: 30px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            position: sticky;
+            top: 100px;
+        }
+
+        .form-group { margin-bottom: 20px; }
+        
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input[type="text"], 
+        .form-group input[type="number"], 
+        .form-group textarea {
+            width: 100%;
+            background-color: var(--input-bg);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 14px;
+            border-radius: 10px;
+            font-family: 'Inter', sans-serif;
+            box-sizing: border-box;
+            transition: border 0.2s;
+        }
+        
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* Image Upload Customizer */
+        .file-upload-wrapper {
+            background-color: var(--input-bg);
+            border: 2px dashed var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: border 0.2s, background 0.2s;
+        }
+        
+        .file-upload-wrapper:hover { border-color: var(--primary); background-color: var(--bg-card-hover); }
+        .file-upload-wrapper input[type="file"] { display: none; }
+        
+        #imagePreview {
+            max-width: 80px;
+            max-height: 80px;
+            border-radius: 8px;
+            margin-top: 10px;
+            display: none;
+            object-fit: contain;
+        }
+
+        /* Database Grid */
+        .db-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 25px;
+        }
+
+        .user-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+
+        .user-card:hover { border-color: var(--primary); }
+
+        .user-id {
+            font-size: 11px;
+            font-family: monospace;
+            color: var(--text-main);
+            background: var(--input-bg);
+            padding: 10px;
+            border-radius: 8px;
+            word-break: break-all;
+            border-left: 3px solid var(--primary);
+        }
+
+        .field-row { display: flex; flex-direction: column; gap: 6px; }
+
+        .field-key {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .field-input, .field-textarea {
+            background-color: var(--input-bg);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .field-textarea { resize: vertical; min-height: 80px; font-family: monospace; font-size: 12px; }
+
+        /* Buttons */
+        .actions {
+            display: flex;
+            gap: 12px;
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        button {
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        button:active { transform: scale(0.96); }
+
+        .btn-update { background-color: var(--primary); color: white; flex: 1; }
+        .btn-update:hover { background-color: var(--primary-hover); }
+
+        .btn-delete { background-color: rgba(239, 68, 68, 0.1); color: var(--danger); border: 1px solid var(--danger); }
+        .btn-delete:hover { background-color: var(--danger); color: white; }
+
+        .btn-add { background-color: var(--success); color: white; width: 100%; padding: 16px; font-size: 16px; margin-top: 10px;}
+        .btn-add:hover { background-color: var(--success-hover); }
+
+        @media (max-width: 1024px) {
+            .admin-container { grid-template-columns: 1fr; }
+            .shop-form-card { position: static; margin-bottom: 40px; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="admin-navbar">
+        <div>
+            <h1>🏗️ Architect OS Admin</h1>
+            <p id="userCount">● Database Active</p>
+        </div>
+        <button class="btn-update" onclick="location.reload()" style="flex: 0; background: var(--bg-card-hover); border: 1px solid var(--border);">🔄 Refresh Data</button>
+    </nav>
+
+    <div class="admin-container">
+        
+        <aside>
+            <div class="shop-form-card">
+                <h2 class="section-title">🛍️ Create Shop Item</h2>
+                <form id="addShopItemForm">
+                    <div class="form-group">
+                        <label>Item ID (e.g., coffee_cup)</label>
+                        <input type="text" id="shopId" placeholder="Unique lowercase ID" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Display Name</label>
+                        <input type="text" id="shopName" placeholder="e.g. Focus Coffee" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Item Icon / Image</label>
+                        <label class="file-upload-wrapper" id="uploadWrapper">
+                            <span id="uploadText">📁 Click to upload an image</span>
+                            <input type="file" id="shopIconFile" accept="image/*">
+                            <img id="imagePreview" alt="Preview">
+                        </label>
+                        <p style="font-size: 11px; color: var(--text-muted); margin-top: 8px;">Or fallback to Emoji/Text:</p>
+                        <input type="text" id="shopIconText" placeholder="e.g. ☕ (Optional if image uploaded)">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Price (Coins)</label>
+                        <input type="number" id="shopPrice" placeholder="e.g. 50" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="shopDesc" rows="3" placeholder="What does this item do?" required></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn-add">➕ Add to Store</button>
+                </form>
+            </div>
+        </aside>
+
+        <main>
+            <h2 class="section-title">👥 Manage Users</h2>
+            <div class="db-grid" id="managerGrid">
+                <p style="color: var(--text-muted);">Fetching user documents...</p>
+            </div>
+        </main>
+
+    </div>
+
+    <script type="module">
+        import { db } from './firebase-config.js';
+        import { collection, getDocs, doc, updateDoc, deleteDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        // IMPORT FIREBASE STORAGE FOR IMAGES
+        import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js";
+
+        const grid = document.getElementById('managerGrid');
+        const countLabel = document.getElementById('userCount');
+        const storage = getStorage(); // Initialize Storage
+
+        // --- IMAGE PREVIEW LOGIC ---
+        const fileInput = document.getElementById('shopIconFile');
+        const imagePreview = document.getElementById('imagePreview');
+        const uploadText = document.getElementById('uploadText');
+
+        fileInput.addEventListener('change', function() {
+            const file = this.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    imagePreview.src = e.target.result;
+                    imagePreview.style.display = 'inline-block';
+                    uploadText.style.display = 'none';
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // --- LOAD USERS ---
+        async function loadManager() {
+            try {
+                const snapshot = await getDocs(collection(db, "users"));
+                grid.innerHTML = "";
+                countLabel.innerHTML = `● ${snapshot.size} Users Loaded`;
+
+                snapshot.forEach((userDoc) => {
+                    const data = userDoc.data();
+                    const card = document.createElement('div');
+                    card.className = 'user-card';
+                    card.setAttribute('data-uid', userDoc.id);
+                    
+                    let html = `<div class="user-id">DOC: ${userDoc.id}</div>`;
+                    
+                    Object.entries(data).forEach(([key, value]) => {
+                        html += `<div class="field-row"><label class="field-key">${key}:</label>`;
+                        if (typeof value === 'object' && value !== null) {
+                            html += `<textarea class="field-textarea" data-key="${key}">${JSON.stringify(value, null, 2)}</textarea>`;
+                        } else if (typeof value === 'number') {
+                            html += `<input type="number" class="field-input" data-key="${key}" value="${value}">`;
+                        } else {
+                            html += `<input type="text" class="field-input" data-key="${key}" value="${value || ''}">`;
+                        }
+                        html += `</div>`;
+                    });
+
+                    html += `
+                        <div class="actions">
+                            <button class="btn-update" onclick="window.updateUser('${userDoc.id}')">💾 Save Changes</button>
+                            <button class="btn-delete" onclick="window.deleteUser('${userDoc.id}')">🗑️</button>
+                        </div>
+                    `;
+                    
+                    card.innerHTML = html;
+                    grid.appendChild(card);
+                });
+            } catch (e) {
+                grid.innerHTML = `<p style="color:var(--danger);">Error loading users: ${e.message}</p>`;
+            }
+        }
+
+        // --- ADD SHOP ITEM LOGIC WITH IMAGE UPLOAD ---
+        document.getElementById('addShopItemForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const id = document.getElementById('shopId').value.trim();
+            const name = document.getElementById('shopName').value.trim();
+            const price = parseInt(document.getElementById('shopPrice').value);
+            const desc = document.getElementById('shopDesc').value.trim();
+            let finalIcon = document.getElementById('shopIconText').value.trim(); // Fallback emoji
+            const file = fileInput.files[0];
+
+            const submitBtn = e.target.querySelector('.btn-add');
+            submitBtn.textContent = "⏳ Uploading & Saving...";
+            submitBtn.disabled = true;
+
+            try {
+                // IF FILE WAS UPLOADED, SAVE TO FIREBASE STORAGE FIRST
+                if (file) {
+                    const storageRef = ref(storage, `shop-icons/${id}_${file.name}`);
+                    await uploadBytes(storageRef, file);
+                    finalIcon = await getDownloadURL(storageRef); // Get the image URL!
+                }
+
+                // Make sure they at least provided an emoji if no file was uploaded
+                if (!finalIcon) {
+                    throw new Error("Please upload an image OR provide an emoji/text icon.");
+                }
+
+                // SAVE TO FIRESTORE
+                await setDoc(doc(db, "shopItems", id), {
+                    name: name,
+                    icon: finalIcon, // This is now either a URL or an Emoji
+                    price: price,
+                    desc: desc
+                });
+
+                alert(`Success! ${name} has been added to the store.`);
+                
+                // Reset form completely
+                e.target.reset();
+                imagePreview.style.display = 'none';
+                uploadText.style.display = 'block';
+                imagePreview.src = '';
+                
+            } catch (error) {
+                console.error("Error adding item:", error);
+                alert("Failed: " + error.message);
+            } finally {
+                submitBtn.textContent = "➕ Add to Store";
+                submitBtn.disabled = false;
+            }
+        });
+
+        // --- USER UPDATES & DELETES ---
+        window.updateUser = async (uid) => {
+            const card = document.querySelector(`[data-uid="${uid}"]`);
+            const inputs = card.querySelectorAll('.field-input, .field-textarea');
+            const updatedData = {};
+
+            inputs.forEach(input => {
+                const key = input.getAttribute('data-key');
+                let val = input.value;
+                if (input.type === 'number') val = parseFloat(val);
+                else if (input.tagName === 'TEXTAREA') {
+                    try { val = JSON.parse(val); } catch (e) {
+                        alert(`JSON Error in field "${key}".`); throw new Error("Stop");
+                    }
+                }
+                updatedData[key] = val;
+            });
+
+            try {
+                await updateDoc(doc(db, "users", uid), updatedData);
+                alert("Cloud Sync Successful! User updated.");
+            } catch (e) { if(e.message !== "Stop") alert("Error: " + e.message); }
+        };
+
+        window.deleteUser = async (id) => {
+            if (confirm("⚠️ Permanently delete this user?")) {
+                try {
+                    await deleteDoc(doc(db, "users", id));
+                    document.querySelector(`[data-uid="${id}"]`).remove();
+                } catch (e) { alert(e.message); }
+            }
+        };
+
+        loadManager();
+    </script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Architect OS - Build Your Focus</title>
+    
+    <script>
+        (function() {
+            try {
+                const savedDbStr = localStorage.getItem('architect_db');
+                const savedTheme = localStorage.getItem('architect_theme') || 'light';
+                
+                // 1. Theme Apply
+                document.documentElement.className = 'theme-' + savedTheme;
+
+                if (savedDbStr) {
+                    const db = JSON.parse(savedDbStr);
+                    
+                    // 2. Instant PFP (No flash)
+                    if (db.pfp) {
+                        const style = document.createElement('style');
+                        style.innerHTML = `#userPfpDisplay { background-image: url('${db.pfp}') !important; background-size: cover !important; background-position: center !important; color: transparent !important; }`;
+                        document.documentElement.appendChild(style);
+                    }
+
+                    // 3. Fill Sidebar & Content as soon as DOM is parsed
+                    document.addEventListener('DOMContentLoaded', () => {
+                        document.body.className = 'theme-' + savedTheme;
+                        
+                        // Sidebar Data
+                        const nameDisplays = document.querySelectorAll('.user-display-name');
+                        nameDisplays.forEach(el => el.textContent = db.name || 'Architect');
+                        
+                        const userDisplays = document.querySelectorAll('.user-display-username');
+                        userDisplays.forEach(el => el.textContent = db.username || '@architect_01');
+
+                        const lvl = document.getElementById('lvlBadge');
+                        if (lvl) lvl.textContent = 'Lvl ' + (db.level || 1);
+
+                        // Stats
+                        if (document.getElementById('user-xp')) document.getElementById('user-xp').textContent = db.xp || 0;
+                        if (document.getElementById('user-coins')) document.getElementById('user-coins').textContent = db.coins || 0;
+
+                        // Goal/Objective
+                        const goal = document.getElementById('userGoalDisplay');
+                        if (goal && db.objective) goal.textContent = db.objective;
+                    });
+                }
+            } catch (e) { console.error("Preloader Error", e); }
+        })();
+    </script>
+
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div id="appWrapper">
+        <div class="app-container">
+            <aside class="sidebar">
+                <div class="profile-section">
+                    <div class="avatar-circle" id="userPfpDisplay">🏗️</div>
+                    <h3 id="userNameDisplay" class="user-display-name">Architect</h3>
+                    <p id="userUsernameDisplay" class="user-display-username">@architect_01</p>
+                    <div class="level-badge" id="lvlBadge">Lvl 1</div>
+                </div>
+
+                <nav class="nav-menu">
+                    <a href="index.html" class="nav-item active">
+                        <img src="assets/icon-dashboard.png" class="nav-icon-img" alt="Dashboard">
+                        <span class="nav-text">Dashboard</span>
+                    </a>
+                    <a href="social.html" class="nav-item">
+                        <img src="assets/icon-social.png" class="nav-icon-img" alt="Social">
+                        <span class="nav-text">Social</span>
+                    </a>
+                    <a href="leaderboard.html" class="nav-item">
+                        <img src="assets/icon-leaderboard.png" class="nav-icon-img">
+                        <span class="nav-text">Leaderboard</span>
+                    </a>
+                    <a href="shop.html" class="nav-item">
+                        <img src="assets/icon-shop.png" class="nav-icon-img" alt="Shop">
+                        <span class="nav-text">Shop</span>
+                    </a>
+                    <a href="settings.html" class="nav-item">
+                        <img src="assets/icon-settings.png" class="nav-icon-img">
+                        <span class="nav-text">Settings</span>
+                    </a>
+                </nav>
+            </aside>
+
+            <main class="main-content">
+                <header class="top-bar">
+                    <div class="brand-header">
+                        <img src="assets/logo.png" alt="Logo" class="app-logo-inline">
+                        <div class="header-text">
+                            <h1>Architect OS</h1>
+                            <p class="subtitle">Draft your day. Build your focus.</p>
+                        </div>
+                    </div>
+                    <div class="currency-badges">
+                        <div class="badge xp-badge"><span id="user-xp">0</span> XP</div>
+                        <div class="badge coin-badge"><span id="user-coins">0</span> 💰</div>
+                    </div>
+                </header>
+
+                <div class="goal-container">
+                    <div class="goal-glow"></div>
+                    <div class="goal-content">
+                        <span class="goal-label">🎯 Current Objective</span>
+                        <h2 class="goal-text" id="userGoalDisplay">Master Class 11 Syllabus</h2>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="dashboard-col">
+                        <section class="card timer-card">
+                            <h2>Focus Engine</h2>
+                            <div id="configTimerView" style="margin-top: 20px;">
+                                <div class="input-group">
+                                    <label>Session Name</label>
+                                    <input type="text" id="sessionNameInput" placeholder="What are you working on?">
+                                </div>
+                                <div class="settings-row">
+                                    <div class="setting-col">
+                                        <label>Focus (min)</label>
+                                        <input type="number" id="focusTimeInput" value="25" min="1">
+                                    </div>
+                                    <div class="setting-col">
+                                        <label>Short Break (min)</label>
+                                        <input type="number" id="breakTimeInput" value="5" min="1">
+                                    </div>
+                                </div>
+                                <div class="timer-controls" style="margin-top: 25px;">
+                                    <button class="btn primary-btn" id="cardStartBtn" style="width: 100%;" onclick="window.toggleTimer()">Start Session</button>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <div class="dashboard-col">
+                        <section class="card quests-card">
+                            <h2>Daily To-Do</h2>
+                            <div class="todo-adder">
+                                <input type="text" id="newTodoInput" placeholder="Add a task...">
+                                <button class="btn primary-btn" id="addTodoBtn">+</button>
+                            </div>
+                            <ul class="quest-list" id="todoList"></ul>
+                        </section>
+
+                        <section class="card habits-card">
+                            <h2>Habit Tracker</h2>
+                            <ul class="quest-list" id="habitList"></ul>
+                        </section>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div id="floatingTimer" class="timer-pill">
+        <div class="drag-handle" title="Drag me!">⠿</div>
+        <span id="timerText">25:00</span>
+        <button id="startBtn" onclick="window.toggleTimer()">▶ Start</button>
+        <button id="resetBtn" onclick="window.resetTimer()" title="Reset Timer">🔄</button>
+    </div>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>

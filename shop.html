@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  
+    <script src="global-preloader.js"></script>
+    
+    <link rel="stylesheet" href="style.css">
+    </head>
+ <script>
+    (function() {
+        try {
+            // Ab seedha 'architect_theme' check karega (fast load ke liye)
+            const savedTheme = localStorage.getItem('architect_theme');
+            if (savedTheme) {
+                document.documentElement.className = 'theme-' + savedTheme;
+                document.addEventListener('DOMContentLoaded', () => {
+                    document.body.className = 'theme-' + savedTheme;
+                });
+            }
+        } catch (e) { console.error("Theme flash fix error", e); }
+    })();
+</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shop | Architect OS</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- SHOP SPECIFIC STYLES --- */
+        /* Note: Using strictly CSS variables to honor your themes! */
+
+        .shop-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 30px;
+            gap: 30px;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 12px 0;
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: color 0.2s;
+        }
+
+        .tab-btn.active {
+            color: var(--timer-blue);
+            border-bottom-color: var(--timer-blue);
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* Shop Grid */
+        .shop-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .shop-item-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 25px 20px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: var(--card-shadow);
+        }
+
+        .shop-item-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--gold);
+        }
+
+        .item-icon {
+            font-size: 4rem;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));
+        }
+
+        .item-name {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+
+        .item-desc {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+            margin-bottom: 20px;
+            flex-grow: 1;
+        }
+
+        .buy-btn {
+            width: 100%;
+            background: var(--gold);
+            color: var(--bg-color); /* Contrasting text */
+            border: none;
+            padding: 12px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.1s, filter 0.2s;
+        }
+
+        .buy-btn:hover:not(:disabled) { filter: brightness(1.1); }
+        .buy-btn:active:not(:disabled) { transform: scale(0.95); }
+        
+        .buy-btn:disabled {
+            background: var(--border-color);
+            color: var(--text-muted);
+            cursor: not-allowed;
+        }
+
+        /* Inventory Grid */
+        .inventory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 20px;
+        }
+
+        .inventory-card {
+            background: var(--bg-color);
+            border: 2px dashed var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .inventory-qty {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: var(--timer-blue);
+            color: white;
+            font-weight: 800;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid var(--card-bg);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="appWrapper">
+        <div class="app-container">
+
+            <aside class="sidebar">
+                <div class="profile-section">
+                    <div class="avatar-circle" id="userPfpDisplay">🏗️</div>
+                    <h3 id="userNameDisplay">Architect</h3>
+                    <p id="userUsernameDisplay">@architect_01</p>
+                    <div class="level-badge" id="lvlBadge">Lvl 1</div>
+                </div>
+
+             <nav class="nav-menu">
+                    <a href="index.html" class="nav-item">
+                        <img src="assets/icon-dashboard.png" class="nav-icon-img" alt="Dashboard">
+                        <span class="nav-text">Dashboard</span>
+                    </a>
+                    <a href="social.html" class="nav-item">
+                        <img src="assets/icon-social.png" class="nav-icon-img" alt="Social">
+                        <span class="nav-text">Social</span>
+                    </a>
+
+                      <a href="leaderboard.html" class="nav-item">
+                        <img src="assets/icon-leaderboard.png" class="nav-icon-img">
+                        <span class="nav-text">leaderboard</span>
+
+
+                        <a href="shop.html" class="nav-item active">
+                            <img src="assets/icon-shop.png" class="nav-icon-img" alt="Shop">
+                            <span class="nav-text">Shop</span>
+                        </a>
+                        <a href="settings.html" class="nav-item">
+                            <img src="assets/icon-settings.png" class="nav-icon-img">
+                            <span class="nav-text">Settings</span>
+
+
+                        </a>
+                    </a>
+                </nav>
+            </aside>
+
+            <main class="main-content">
+                <header class="top-bar">
+                    <div class="brand-header">
+                        <img src="assets/logo.png" class="app-logo-inline">
+                        <div class="header-text">
+                            <h1>Black Market</h1>
+                            <p class="subtitle">Spend your coins on tools and gifts.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="currency-badges" style="display: flex; align-items: center; gap: 10px;">
+                        <div class="badge xp-badge"><span id="user-xp">0</span> XP</div>
+                        <div class="badge coin-badge"><span id="user-coins">0</span> 💰</div>
+                        <a href="messages.html" class="badge" title="Messages" style="text-decoration: none; color: var(--text-main);">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px;">
+                                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                            </svg>
+                            <span style="font-weight: 600;">Chat</span>
+                        </a>
+                    </div>
+                </header>
+
+                <div class="dashboard-grid" style="display: block; max-width: 1000px;">
+                    
+                    <div class="shop-tabs">
+                        <button class="tab-btn active" onclick="window.switchTab('shopTab', this)">Item Shop</button>
+                        <button class="tab-btn" onclick="window.switchTab('inventoryTab', this)">My Inventory</button>
+                    </div>
+
+                    <div id="shopTab" class="tab-content active">
+                        <div class="shop-grid" id="shopGrid">
+                            <div class="empty-state">Loading shop items...</div>
+                        </div>
+                    </div>
+
+                    <div id="inventoryTab" class="tab-content">
+                        <div class="card">
+                            <h2 style="border: none;">Backpack</h2>
+                            <div class="inventory-grid" id="inventoryGrid">
+                                <div class="empty-state">Loading your gear...</div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script type="module" src="app.js"></script>
+
+    <script type="module">
+        import { db, auth } from './firebase-config.js';
+        // ADDED collection and getDocs to the imports
+        import { doc, getDoc, updateDoc, onSnapshot, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+        let currentUserUid = null;
+        let currentCoins = 0;
+        let myInventory = [];
+
+        // --- SHOP ITEMS CATALOG ---
+        // Changed from hardcoded 'const' array to an empty 'let' array
+        let shopItems = [];
+
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                currentUserUid = user.uid;
+                // Fetch items from database BEFORE setting up the realtime listener
+                await fetchShopItemsFromDB();
+                setupRealtimeListener();
+            }
+        });
+
+        // 0. Fetch items from Firestore Database
+        async function fetchShopItemsFromDB() {
+            try {
+                // Assumes your Firestore collection is named "shopItems"
+                const querySnapshot = await getDocs(collection(db, "shopItems"));
+                
+                shopItems = querySnapshot.docs.map(doc => ({
+                    id: doc.id, // Uses the Firestore Document ID as the item ID
+                    ...doc.data()
+                }));
+
+                renderShop(); // Render the shop once items are loaded
+            } catch (error) {
+                console.error("Error fetching shop items:", error);
+                document.getElementById('shopGrid').innerHTML = '<div class="empty-state">Failed to load shop items. Please try again later.</div>';
+            }
+        }
+
+        // 1. Listen to DB to keep Coins and Inventory updated instantly
+        function setupRealtimeListener() {
+            const userRef = doc(db, "users", currentUserUid);
+            onSnapshot(userRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    currentCoins = data.coins || 0;
+                    myInventory = data.inventory || [];
+                    
+                    // Update Top Bar UI
+                    document.getElementById('user-coins').textContent = currentCoins;
+                    
+                    // Re-render UI to update button states and inventory grid
+                    renderShop(); 
+                    renderInventory();
+                }
+            });
+        }
+
+        // 2. Tab Switcher
+        window.switchTab = function(tabId, btnEl) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            btnEl.classList.add('active');
+        }
+
+        // 3. Render Shop Items
+        function renderShop() {
+            const grid = document.getElementById('shopGrid');
+            
+            if (shopItems.length === 0) {
+                grid.innerHTML = '<div class="empty-state">No items currently available in the shop.</div>';
+                return;
+            }
+
+            grid.innerHTML = shopItems.map((item, index) => {
+                const canAfford = currentCoins >= item.price;
+                const btnState = canAfford ? '' : 'disabled';
+                const btnText = canAfford ? `Buy - ${item.price} 💰` : `Need ${item.price - currentCoins} more 💰`;
+
+                return `
+                    <div class="shop-item-card">
+                        <div class="item-icon">${item.icon}</div>
+                        <div class="item-name">${item.name}</div>
+                        <div class="item-desc">${item.desc}</div>
+                        <button class="buy-btn" onclick="window.buyItem('${item.id}')" ${btnState}>
+                            ${btnText}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 4. Render Inventory Array
+        function renderInventory() {
+            const grid = document.getElementById('inventoryGrid');
+            
+            if (myInventory.length === 0) {
+                grid.innerHTML = '<div class="empty-state">Your backpack is empty. Buy some items!</div>';
+                return;
+            }
+
+            // Group duplicate items to show quantity badges
+            const itemCounts = {};
+            myInventory.forEach(item => {
+                if (!itemCounts[item.id]) {
+                    itemCounts[item.id] = { ...item, quantity: 1 };
+                } else {
+                    itemCounts[item.id].quantity++;
+                }
+            });
+
+            grid.innerHTML = Object.values(itemCounts).map(item => `
+                <div class="inventory-card">
+                    ${item.quantity > 1 ? `<div class="inventory-qty">${item.quantity}</div>` : ''}
+                    <div class="item-icon" style="font-size: 2.5rem; margin-bottom: 5px;">${item.icon}</div>
+                    <div class="item-name" style="font-size: 0.95rem;">${item.name}</div>
+                </div>
+            `).join('');
+        }
+
+        // 5. Purchase Logic
+        window.buyItem = async function(itemId) {
+            if (!currentUserUid) return;
+
+            const itemToBuy = shopItems.find(i => i.id === itemId);
+            if (!itemToBuy) return;
+
+            if (currentCoins < itemToBuy.price) {
+                alert("Not enough coins!");
+                return;
+            }
+
+            // Ask for confirmation
+            if (!confirm(`Buy 1x ${itemToBuy.name} for ${itemToBuy.price} coins?`)) return;
+
+            try {
+                const userRef = doc(db, "users", currentUserUid);
+                
+                // Calculate new balance
+                const newCoinBalance = currentCoins - itemToBuy.price;
+
+                // Create the item object to save in DB (Exclude desc/price to save DB space)
+                const inventoryItem = {
+                    id: itemToBuy.id,
+                    name: itemToBuy.name,
+                    icon: itemToBuy.icon
+                };
+
+                // Add to local array so we can write the whole array back
+                const updatedInventory = [...myInventory, inventoryItem];
+
+                // Update Firestore
+                await updateDoc(userRef, {
+                    coins: newCoinBalance,
+                    inventory: updatedInventory
+                });
+
+                // (Realtime listener will automatically update the UI!)
+
+                // Also update local storage for app.js sync safety
+                if(typeof window.getDB === 'function' && typeof window.saveDB === 'function') {
+                    const localDB = window.getDB();
+                    localDB.coins = newCoinBalance;
+                    localDB.inventory = updatedInventory;
+                    window.saveDB(localDB);
+                }
+
+            } catch (error) {
+                console.error("Purchase failed:", error);
+                alert("Transaction failed. Please check your connection.");
+            }
+        };
+
+    </script>
+ 
+</body>
+
+</html>

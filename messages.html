@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messages | Architect OS</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <head>
+    <script src="global-preloader.js"></script>
+    
+    <link rel="stylesheet" href="style.css">
+    </head>
+  <script>
+    (function() {
+        try {
+            const savedData = localStorage.getItem('architect_db');
+            if (savedData) {
+                const db = JSON.parse(savedData);
+                if (db.theme) {
+                    // Page render hone se PEHLE theme apply kar dega
+                    document.documentElement.className = 'theme-' + db.theme;
+                    // Agar body class use kar rahe ho toh ye bhi:
+                    document.addEventListener('DOMContentLoaded', () => {
+                        document.body.className = 'theme-' + db.theme;
+                    });
+                }
+            }
+        } catch (e) { console.error("Theme flash fix error", e); }
+    })();
+</script>   
+    <style>
+        /* =========================================================
+           THEME-SPECIFIC CHAT BACKGROUNDS
+           ========================================================= */
+        
+        body.theme-cinematic .chat-messages {
+            background-color: #050505 !important;
+            background-image: radial-gradient(white, rgba(255,255,255,.2) 1px, transparent 2px),
+                              radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 2px);
+            background-size: 100px 100px, 50px 50px;
+            background-position: 0 0, 25px 25px;
+            animation: spaceScroll 60s linear infinite;
+        }
+
+        body.theme-gamify .chat-messages {
+            background-color: #0F172A !important;
+            background-image: linear-gradient(rgba(14, 165, 233, 0.1) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(14, 165, 233, 0.1) 1px, transparent 1px);
+            background-size: 25px 25px;
+            box-shadow: inset 0 0 50px rgba(0,0,0,0.5);
+        }
+
+        body.theme-cute .chat-messages {
+            background-color: #FFF0F5 !important;
+            background-image: radial-gradient(rgba(255, 105, 180, 0.15) 20%, transparent 20%);
+            background-size: 20px 20px;
+        }
+
+        @keyframes spaceScroll {
+            from { background-position: 0 0, 25px 25px; }
+            to { background-position: 0 500px, 25px 525px; }
+        }
+
+        /* =========================================================
+           IN-CHAT GIFT DRAWER (Instagram Sticker Style)
+           ========================================================= */
+        .bottom-sheet-overlay {
+            /* Changed from fixed to absolute to lock it inside the chat area */
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.4); display: flex; align-items: flex-end; justify-content: center;
+            z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+            backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+        }
+
+        .bottom-sheet-overlay.active { opacity: 1; pointer-events: auto; }
+
+        .bottom-sheet-content {
+            background: var(--card-bg); width: 100%; /* Takes full width of chat */
+            border-radius: 24px 24px 0 0; padding: 25px 30px;
+            border-top: 1px solid var(--border-color);
+            box-shadow: 0 -10px 40px rgba(0,0,0,0.15);
+            color: var(--text-main);
+            transform: translateY(100%);
+            transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.1);
+            display: flex; flex-direction: column; max-height: 75%; /* Doesn't cover header */
+        }
+
+        .bottom-sheet-overlay.active .bottom-sheet-content { transform: translateY(0); }
+
+        .bottom-sheet-handle {
+            width: 40px; height: 5px; background: var(--border-color);
+            border-radius: 5px; margin: 0 auto 20px auto;
+        }
+
+        .bottom-sheet-header {
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 2px solid var(--border-color); padding-bottom: 15px; margin-bottom: 20px;
+        }
+
+        .bottom-sheet-header h3 { margin: 0; font-size: 1.3rem; }
+
+        .close-sheet-btn {
+            background: var(--bg-color); border: 1px solid var(--border-color);
+            font-size: 1.2rem; cursor: pointer; color: var(--text-muted);
+            width: 35px; height: 35px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+        }
+        .close-sheet-btn:hover { color: var(--text-main); background: var(--border-color); }
+
+        .bottom-sheet-scrollable { overflow-y: auto; padding-right: 5px; flex-grow: 1; }
+
+        /* Send Coins Section */
+        .send-coins-section {
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 16px; padding: 15px 20px; margin-bottom: 25px;
+        }
+
+        .send-coins-section h4 { margin: 0 0 10px 0; color: var(--gold); display: flex; align-items: center; gap: 8px; font-size: 1.1rem; }
+        
+        .coin-input-row { display: flex; gap: 10px; }
+        .coin-input-row input {
+            flex-grow: 1; padding: 12px; border-radius: 12px;
+            border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-main);
+            outline: none; font-weight: 600; font-size: 1rem;
+        }
+        .coin-input-row input:focus { border-color: var(--gold); }
+        .send-coin-btn {
+            background: var(--gold); color: #000; border: none; padding: 0 25px;
+            border-radius: 12px; font-weight: 800; cursor: pointer; transition: transform 0.1s;
+        }
+        .send-coin-btn:active { transform: scale(0.95); }
+
+        /* Inventory Grid */
+        .inventory-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
+        
+        .inventory-item {
+            background: var(--bg-color); border: 1px solid var(--border-color);
+            border-radius: 16px; padding: 20px 10px; text-align: center; cursor: pointer;
+            transition: all 0.2s; position: relative; display: flex; flex-direction: column; align-items: center;
+        }
+
+        .inventory-item:hover { border-color: var(--timer-blue); transform: translateY(-3px); background: var(--card-bg); box-shadow: var(--card-shadow); }
+        .inventory-item-icon { font-size: 2.8rem; margin-bottom: 10px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1)); }
+        .inventory-item-name { font-weight: 800; font-size: 0.85rem; line-height: 1.2; color: var(--text-main); }
+        
+        .item-qty-badge {
+            position: absolute; top: -8px; right: -8px; background: var(--timer-blue);
+            color: #fff; width: 28px; height: 28px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.85rem; font-weight: 800; border: 3px solid var(--card-bg);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="appWrapper">
+        <div class="app-container">
+
+            <aside class="sidebar">
+                <div class="profile-section">
+                    <div class="avatar-circle" id="userPfpDisplay">🏗️</div>
+                    <h3 id="userNameDisplay">Architect</h3>
+                    <p id="userUsernameDisplay">@architect_01</p>
+                    <div class="level-badge" id="lvlBadge">Lvl 1</div>
+                </div>
+   <nav class="nav-menu">
+                    <a href="index.html" class="nav-item">
+                        <img src="assets/icon-dashboard.png" class="nav-icon-img" alt="Dashboard">
+                        <span class="nav-text">Dashboard</span>
+                    </a>
+                    <a href="social.html" class="nav-item">
+                        <img src="assets/icon-social.png" class="nav-icon-img" alt="Social">
+                        <span class="nav-text">Social</span>
+                    </a>
+
+                      <a href="leaderboard.html" class="nav-item">
+                        <img src="assets/icon-leaderboard.png" class="nav-icon-img">
+                        <span class="nav-text">leaderboard</span>
+
+
+                        <a href="shop.html" class="nav-item">
+                            <img src="assets/icon-shop.png" class="nav-icon-img" alt="Shop">
+                            <span class="nav-text">Shop</span>
+                        </a>
+                        <a href="settings.html" class="nav-item">
+                            <img src="assets/icon-settings.png" class="nav-icon-img">
+                            <span class="nav-text">Settings</span>
+
+
+                        </a>
+                    </a>
+                </nav>
+            </aside>
+
+            <main class="main-content">
+                <header class="top-bar">
+                    <div class="brand-header">
+                        <img src="assets/logo.png" class="app-logo-inline">
+                        <div class="header-text">
+                            <h1>Messages</h1>
+                            <p class="subtitle">Connect and send gifts to your squad.</p>
+                        </div>
+                    </div>
+                </header>
+
+                <div class="dashboard-grid" style="display: block;">
+                    <div class="dm-layout" id="dmLayoutMaster">
+                        
+                        <div class="dm-sidebar">
+                            <div class="dm-sidebar-tabs">
+                                <div class="dm-tab active" id="tabFriends" onclick="window.switchTab('friends')">Friends</div>
+                                <div class="dm-tab" id="tabRequests" onclick="window.switchTab('requests')">Requests & Others</div>
+                            </div>
+                            <div class="user-list" id="userListContainer">
+                                <div style="padding: 20px; text-align: center; color: var(--text-muted);">Loading...</div>
+                            </div>
+                        </div>
+
+                        <div class="dm-chat-area">
+                            
+                            <div class="chat-header" id="chatHeader" style="display: none;">
+                                <div class="chat-header-user" onclick="window.viewActiveProfile()">
+                                    <button class="mobile-back-btn" onclick="event.stopPropagation(); window.closeMobileChat()">←</button>
+                                    <div class="user-item-pfp" id="activeChatPfp"></div>
+                                    <div style="overflow: hidden;">
+                                        <div style="font-weight: 800; font-size: 1.1rem; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;" id="activeChatName">Select someone</div>
+                                    </div>
+                                </div>
+                                <button class="view-profile-btn" onclick="window.viewActiveProfile()" title="View Profile">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                        <circle cx="12" cy="7" r="4"></circle>
+                                    </svg>
+                                </button>
+                            </div>
+                            
+                            <div class="chat-messages" id="chatMessages">
+                                <div class="empty-state">
+                                    <span style="font-size: 3rem;">📬</span>
+                                    Select an Architect to start messaging.
+                                </div>
+                            </div>
+
+                            <form class="chat-input-area" id="chatForm" style="display: none;">
+                                <button type="button" class="gift-btn" onclick="window.openGiftModal()" title="Send Gift or Coins">🎁</button>
+                                <input type="text" id="messageInput" placeholder="Type a message..." autocomplete="off" required>
+                                <button type="submit" class="send-btn" id="sendBtn">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                                </button>
+                            </form>
+
+                            <div class="limit-notice" id="limitNotice" style="display: none;">
+                                <p>You've sent 2 messages. Add them as a friend to continue chatting!</p>
+                                <button class="add-friend-btn" onclick="window.addFriendFromChat()">Add Friend</button>
+                            </div>
+
+                            <div class="bottom-sheet-overlay" id="giftModal" onclick="if(event.target === this) window.closeGiftModal()">
+                                <div class="bottom-sheet-content" onclick="event.stopPropagation()">
+                                    <div class="bottom-sheet-handle"></div>
+                                    
+                                    <div class="bottom-sheet-header">
+                                        <h3>Transfer Assets</h3>
+                                        <button class="close-sheet-btn" onclick="window.closeGiftModal()">✖</button>
+                                    </div>
+
+                                    <div class="bottom-sheet-scrollable">
+                                        <div class="send-coins-section">
+                                            <h4>💰 Transfer Coins</h4>
+                                            <div class="coin-input-row">
+                                                <input type="number" id="coinSendAmount" placeholder="Amount" min="1">
+                                                <button class="send-coin-btn" onclick="window.sendCoins()">Send</button>
+                                            </div>
+                                        </div>
+
+                                        <h4 style="margin: 0 0 15px 0; font-size: 1.1rem; color: var(--text-main);">🎒 Your Backpack</h4>
+                                        <div class="inventory-grid" id="inventoryGrid">
+                                            </div>
+                                        
+                                        <button onclick="window.debugAddCoffee()" style="width:100%; margin-top:25px; padding:12px; background:var(--bg-color); border:1px dashed var(--border-color); border-radius:12px; cursor:pointer; color:var(--text-muted); font-weight:800; transition: background 0.2s;">
+                                            + [Debug] Give me 1 Free Coffee
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <script type="module" src="app.js"></script>
+
+    <script type="module">
+        import { db, auth } from './firebase-config.js';
+        import { doc, getDoc, collection, getDocs, addDoc, query, orderBy, onSnapshot, serverTimestamp, updateDoc, arrayUnion } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+        let currentUserUid = null;
+        let myFriendsArray = [];
+        let allUsers = [];
+        let currentTab = 'friends';
+        
+        let myInventory = []; 
+        let myCoins = 0;
+
+        let activeChatUserId = null;
+        let activeChatroomId = null;
+        let currentSnapshotUnsubscribe = null; 
+
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                currentUserUid = user.uid;
+                await loadInitialData();
+            }
+        });
+
+        async function loadInitialData() {
+            try {
+                const userRef = doc(db, "users", currentUserUid);
+                onSnapshot(userRef, (docSnap) => {
+                    if (docSnap.exists()) {
+                        const data = docSnap.data();
+                        myFriendsArray = data.friends || [];
+                        myInventory = data.inventory || []; 
+                        myCoins = data.coins || 0;
+                        renderUserList();
+                    }
+                });
+
+                const querySnapshot = await getDocs(collection(db, "users"));
+                allUsers = [];
+                querySnapshot.forEach((doc) => {
+                    if (doc.id !== currentUserUid) {
+                        allUsers.push({ id: doc.id, ...doc.data() });
+                    }
+                });
+
+                renderUserList();
+            } catch (error) { console.error("Error loading data:", error); }
+        }
+
+        window.switchTab = function(tabName) {
+            currentTab = tabName;
+            document.getElementById('tabFriends').classList.remove('active');
+            document.getElementById('tabRequests').classList.remove('active');
+            if (tabName === 'friends') document.getElementById('tabFriends').classList.add('active');
+            else document.getElementById('tabRequests').classList.add('active');
+            renderUserList();
+        };
+
+        function renderUserList() {
+            const container = document.getElementById('userListContainer');
+            container.innerHTML = '';
+
+            const usersToShow = allUsers.filter(u => {
+                const isFriend = myFriendsArray.includes(u.id);
+                if (currentTab === 'friends') return isFriend;
+                if (currentTab === 'requests') return !isFriend;
+            });
+
+            if (usersToShow.length === 0) {
+                const msg = currentTab === 'friends' ? "No friends added yet." : "No other users found.";
+                container.innerHTML = `<div style="padding: 20px; text-align: center; color: var(--text-muted);">${msg}</div>`;
+                return;
+            }
+
+            usersToShow.forEach(user => {
+                const pfpStyle = user.pfp ? `background-image: url('${user.pfp}'); color: transparent;` : '';
+                const pfpText = user.pfp ? '' : '🏗️';
+                const statusText = currentTab === 'friends' ? 'Friend' : 'Stranger';
+                
+                const safeName = user.username ? user.username : 'Architect';
+
+                const userDiv = document.createElement('div');
+                userDiv.className = 'user-item';
+                userDiv.id = `user-${user.id}`;
+                userDiv.innerHTML = `
+                    <div class="user-item-pfp" style="${pfpStyle}">${pfpText}</div>
+                    <div class="user-item-info">
+                        <div class="user-item-name">@${safeName}</div>
+                        <div class="user-item-status">${statusText}</div>
+                    </div>
+                `;
+
+                userDiv.addEventListener('click', () => openChat(user.id, safeName, pfpStyle, pfpText));
+                container.appendChild(userDiv);
+            });
+        }
+
+        function openChat(targetUid, targetUsername, pfpStyle, pfpText) {
+            document.querySelectorAll('.user-item').forEach(el => el.classList.remove('active-chat'));
+            const activeEl = document.getElementById(`user-${targetUid}`);
+            if(activeEl) activeEl.classList.add('active-chat');
+
+            document.getElementById('chatHeader').style.display = 'flex';
+            document.getElementById('activeChatPfp').style = pfpStyle;
+            document.getElementById('activeChatPfp').innerHTML = pfpText;
+            document.getElementById('activeChatName').textContent = `@${targetUsername || 'Architect'}`;
+
+            activeChatUserId = targetUid;
+            activeChatroomId = [currentUserUid, targetUid].sort().join('_');
+
+            document.getElementById('dmLayoutMaster').classList.add('mobile-chat-open');
+            listenToMessages(activeChatroomId);
+        }
+
+        window.closeMobileChat = function() {
+            document.getElementById('dmLayoutMaster').classList.remove('mobile-chat-open');
+        };
+
+        window.viewActiveProfile = function() {
+            if (activeChatUserId) window.location.href = `profile.html?uid=${activeChatUserId}`;
+        };
+
+        function listenToMessages(roomId) {
+            if (currentSnapshotUnsubscribe) currentSnapshotUnsubscribe();
+
+            const chatMessages = document.getElementById('chatMessages');
+            const chatForm = document.getElementById('chatForm');
+            const limitNotice = document.getElementById('limitNotice');
+            
+            chatMessages.innerHTML = '<div style="text-align: center; color: var(--text-muted); margin-top: 20px;">Loading...</div>';
+
+            const messagesRef = collection(db, "chats", roomId, "messages");
+            const q = query(messagesRef, orderBy("timestamp", "asc"));
+
+            currentSnapshotUnsubscribe = onSnapshot(q, (snapshot) => {
+                chatMessages.innerHTML = ''; 
+                let mySentCount = 0;
+
+                if (snapshot.empty) {
+                    chatMessages.innerHTML = '<div class="empty-state"><span style="font-size: 3rem;">📬</span>Say hello! 👋</div>';
+                } else {
+                    snapshot.forEach((doc) => {
+                        const msg = doc.data();
+                        const isMe = msg.senderId === currentUserUid;
+                        
+                        if (isMe) mySentCount++;
+
+                        let timeString = '...';
+                        if (msg.timestamp) {
+                            timeString = msg.timestamp.toDate().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                        }
+
+                        const bubbleClass = msg.isGift ? 'msg-bubble gift-bubble' : 'msg-bubble';
+
+                        const msgDiv = document.createElement('div');
+                        msgDiv.className = `message-wrapper ${isMe ? 'message-sent' : 'message-received'}`;
+                        msgDiv.innerHTML = `
+                            <div style="display:flex; flex-direction:column; max-width:100%;">
+                                <div class="${bubbleClass}">${escapeHTML(msg.text)}</div>
+                                <div class="msg-time">${timeString}</div>
+                            </div>
+                        `;
+                        chatMessages.appendChild(msgDiv);
+                    });
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                }
+
+                const isFriend = myFriendsArray.includes(activeChatUserId);
+                if (!isFriend && mySentCount >= 2) {
+                    chatForm.style.display = 'none';
+                    limitNotice.style.display = 'flex';
+                } else {
+                    chatForm.style.display = 'flex';
+                    limitNotice.style.display = 'none';
+                }
+            });
+        }
+
+        document.getElementById('chatForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const input = document.getElementById('messageInput');
+            const btn = document.getElementById('sendBtn');
+            const text = input.value.trim();
+            
+            if (!text || !activeChatroomId) return;
+
+            input.value = ''; 
+            btn.disabled = true; 
+
+            try {
+                await addDoc(collection(db, "chats", activeChatroomId, "messages"), {
+                    text: text,
+                    senderId: currentUserUid,
+                    isGift: false,
+                    timestamp: serverTimestamp()
+                });
+            } catch (error) { console.error(error); } finally { btn.disabled = false; }
+        });
+
+        window.addFriendFromChat = async function() {
+            if (!activeChatUserId) return;
+            try {
+                const myRef = doc(db, "users", currentUserUid);
+                await updateDoc(myRef, { friends: arrayUnion(activeChatUserId) });
+                document.getElementById('limitNotice').style.display = 'none';
+                document.getElementById('chatForm').style.display = 'flex';
+                alert("Friend added! You can now chat freely.");
+            } catch (error) { console.error(error); }
+        }
+
+        // =======================================================
+        // BOTTOM SHEET, GIFTS, & COINS LOGIC
+        // =======================================================
+
+        window.openGiftModal = function() {
+            const modal = document.getElementById('giftModal');
+            const grid = document.getElementById('inventoryGrid');
+            const coinInput = document.getElementById('coinSendAmount');
+            
+            modal.classList.add('active');
+            coinInput.placeholder = `Max: ${myCoins || 0}`;
+            coinInput.max = myCoins || 0;
+            coinInput.value = '';
+
+            if (!myInventory || myInventory.length === 0) {
+                grid.innerHTML = '<div style="grid-column: span 2; text-align:center; color:var(--text-muted); padding:20px; font-weight: 600;">Your backpack is empty!</div>';
+                return;
+            }
+
+            const groupedInventory = {};
+            myInventory.forEach(item => {
+                if (!item || typeof item !== 'object' || !item.id) return; 
+                if(!groupedInventory[item.id]) groupedInventory[item.id] = { ...item, count: 1 };
+                else groupedInventory[item.id].count++;
+            });
+
+            grid.innerHTML = Object.values(groupedInventory).map((item) => `
+                <div class="inventory-item" onclick="window.sendGift('${item.id}')">
+                    ${item.count > 1 ? `<div class="item-qty-badge">x${item.count}</div>` : ''}
+                    <div class="inventory-item-icon">${item.icon || '🎁'}</div>
+                    <div class="inventory-item-name">${item.name || 'Unknown Item'}</div>
+                </div>
+            `).join('');
+        };
+
+        window.closeGiftModal = function() { document.getElementById('giftModal').classList.remove('active'); };
+
+        window.sendCoins = async function() {
+            const amount = parseInt(document.getElementById('coinSendAmount').value);
+            
+            if (isNaN(amount) || amount <= 0) return alert("Enter a valid amount.");
+            if (amount > (myCoins || 0)) return alert(`You only have ${myCoins || 0} coins!`);
+            if (!activeChatUserId || !activeChatroomId) return;
+
+            if(!confirm(`Are you sure you want to send ${amount} 💰 to this Architect?`)) return;
+
+            window.closeGiftModal();
+
+            try {
+                const myRef = doc(db, "users", currentUserUid);
+                const targetRef = doc(db, "users", activeChatUserId);
+                
+                const targetSnap = await getDoc(targetRef);
+                const targetData = targetSnap.data();
+                const targetCoins = targetData.coins || 0;
+
+                await updateDoc(myRef, { coins: (myCoins || 0) - amount });
+                await updateDoc(targetRef, { coins: targetCoins + amount });
+
+                await addDoc(collection(db, "chats", activeChatroomId, "messages"), {
+                    text: `💰 I sent you ${amount} Coins!`,
+                    senderId: currentUserUid,
+                    isGift: true,
+                    timestamp: serverTimestamp()
+                });
+
+            } catch (error) {
+                console.error("Failed to send coins", error);
+                alert("Failed to send coins. Database error.");
+            }
+        };
+
+        window.sendGift = async function(itemId) {
+            if (!activeChatUserId || !activeChatroomId) return;
+            
+            const itemIndex = myInventory.findIndex(i => i && i.id === itemId);
+            if (itemIndex === -1) return;
+            
+            const itemToSend = myInventory[itemIndex];
+            if(!confirm(`Send 1x ${itemToSend.name || 'Item'} to this Architect?`)) return;
+
+            window.closeGiftModal();
+
+            try {
+                let newInventory = [...myInventory];
+                newInventory.splice(itemIndex, 1);
+
+                const myRef = doc(db, "users", currentUserUid);
+                await updateDoc(myRef, { inventory: newInventory });
+
+                const targetRef = doc(db, "users", activeChatUserId);
+                await updateDoc(targetRef, { inventory: arrayUnion(itemToSend) });
+
+                await addDoc(collection(db, "chats", activeChatroomId, "messages"), {
+                    text: `🎁 I sent you a ${itemToSend.name || 'Gift'}!`,
+                    senderId: currentUserUid,
+                    isGift: true,
+                    timestamp: serverTimestamp()
+                });
+
+            } catch (error) {
+                console.error("Failed to send gift", error);
+                alert("Failed to send gift. Database error.");
+            }
+        };
+
+        window.debugAddCoffee = async function() {
+            if(!currentUserUid) return;
+            const coffeeItem = { id: 'coffee_cup', name: 'Focus Coffee', icon: '☕' };
+            try {
+                const myRef = doc(db, "users", currentUserUid);
+                await updateDoc(myRef, { inventory: arrayUnion(coffeeItem) });
+                setTimeout(window.openGiftModal, 500); 
+            } catch (error) { console.error(error); }
+        };
+
+        function escapeHTML(str) {
+            if (str === undefined || str === null) return '';
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+    </script>
+   
+</body>
+
+</html>

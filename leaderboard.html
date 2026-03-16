@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leaderboard | Architect OS</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+ 
+<script>
+    (function() {
+        try {
+            // Ab seedha 'architect_theme' check karega (fast load ke liye)
+            const savedTheme = localStorage.getItem('architect_theme');
+            if (savedTheme) {
+                document.documentElement.className = 'theme-' + savedTheme;
+                document.addEventListener('DOMContentLoaded', () => {
+                    document.body.className = 'theme-' + savedTheme;
+                });
+            }
+        } catch (e) { console.error("Theme flash fix error", e); }
+    })();
+</script>
+    <style>
+        /* Leaderboard Styles */
+        #leaderboardList {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            align-items: center;
+            background: var(--card-bg, #221e1e);
+            padding: 15px 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            border: 1px solid rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+
+        .leaderboard-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.08);
+        }
+
+        .rank {
+            font-size: 1.5rem;
+            font-weight: 800;
+            width: 40px;
+            text-align: center;
+            color: var(--text-muted, #777);
+        }
+
+        .lb-pfp {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin: 0 15px;
+            background-size: cover;
+            background-position: center;
+            flex-shrink: 0;
+        }
+
+        .user-info {
+            flex-grow: 1;
+            min-width: 0; 
+        }
+
+        .user-info h3 {
+            margin: 0 0 5px 0;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .lb-level-badge {
+            background-color: var(--primary-color, #4a90e2);
+            color: white;
+            font-size: 0.8rem;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .objective {
+            margin: 0;
+            font-size: 0.9rem;
+            color: var(--text-muted, #777);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .stats {
+            text-align: right;
+            flex-shrink: 0;
+            margin-left: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            align-items: flex-end;
+        }
+
+        .rating-badge {
+            display: inline-block;
+            background-color: #fff4e5;
+            color: #d97706;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 1rem;
+            border: 1px solid #ffe0b2;
+        }
+
+        .hours-text {
+            font-size: 0.8rem;
+            color: var(--text-muted, #777);
+            font-weight: 600;
+        }
+
+        .loading {
+            text-align: center;
+            color: var(--text-muted, #777);
+            font-size: 1.1rem;
+            padding: 40px;
+        }
+
+        .dm-action-btn {
+            background-color: #f1f3f5;
+            color: var(--primary-color, #4a90e2);
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-left: 15px;
+            transition: background 0.2s;
+        }
+        
+        .dm-action-btn:hover { background-color: #e2e6ea; }
+
+        /* Floating Chat Modal Styles */
+        .chat-modal-overlay {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 350px;
+            height: 500px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            display: flex;
+            flex-direction: column;
+            z-index: 9999;
+            overflow: hidden;
+            border: 1px solid #e1e4e8;
+            transform: translateY(20px);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+
+        /* Maximized State */
+        .chat-modal-overlay.maximized {
+            width: 80vw;
+            height: 85vh;
+            bottom: 7.5vh;
+            right: 10vw;
+            border-radius: 16px;
+        }
+
+        .chat-modal-overlay.active {
+            transform: translateY(0);
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .chat-modal-header {
+            background: var(--primary-color, #4a90e2);
+            color: white;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: 600;
+        }
+
+        .chat-header-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .header-action-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.8;
+            transition: opacity 0.2s;
+        }
+
+        .header-action-btn:hover {
+            opacity: 1;
+        }
+
+        .chat-modal-messages {
+            flex-grow: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: #fafbfc;
+        }
+
+        .msg-wrapper { display: flex; flex-direction: column; max-width: 85%; }
+        .msg-received { align-self: flex-start; }
+        .msg-sent { align-self: flex-end; }
+
+        .msg-bubble {
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+
+        .msg-received .msg-bubble {
+            background: #f1f3f5;
+            color: var(--text-main, #333);
+            border-radius: 0 12px 12px 12px;
+        }
+
+        .msg-sent .msg-bubble {
+            background: var(--primary-color, #4a90e2);
+            color: white;
+            border-radius: 12px 0 12px 12px;
+        }
+
+        .chat-modal-input {
+            padding: 10px;
+            border-top: 1px solid #e1e4e8;
+            display: flex;
+            gap: 8px;
+            background: white;
+        }
+
+        .chat-modal-input input {
+            flex-grow: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        .chat-modal-input button {
+            background: var(--primary-color, #4a90e2);
+            color: white;
+            border: none;
+            padding: 0 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="appWrapper">
+        <div class="app-container">
+
+            <aside class="sidebar">
+                <div class="profile-section">
+                    <div class="avatar-circle" id="userPfpDisplay">🏗️</div>
+                    <h3 id="userNameDisplay">Architect</h3>
+                    <p id="userUsernameDisplay">@architect_01</p>
+                    <div class="level-badge" id="lvlBadge">Lvl 1</div>
+                </div>
+
+                <nav class="nav-menu">
+                    <a href="index.html" class="nav-item">
+                        <img src="assets/icon-dashboard.png" class="nav-icon-img" alt="Dashboard">
+                        <span class="nav-text">Dashboard</span>
+                    </a>
+                      <a href="social.html" class="nav-item">
+                        <img src="assets/icon-social.png" class="nav-icon-img" alt="Social">
+                        <span class="nav-text">Social</span>
+                    </a>
+                    <a href="leaderboard.html" class="nav-item active">
+                        <img src="assets/icon-leaderboard.png" class="nav-icon-img" alt="Leaderboard">
+                        <span class="nav-text">Leaderboard</span>
+                    </a>
+                    <a href="shop.html" class="nav-item">
+                        <img src="assets/icon-shop.png" class="nav-icon-img" alt="Shop">
+                        <span class="nav-text">Shop</span>
+                    </a>
+                    <a href="settings.html" class="nav-item">
+                        <img src="assets/icon-settings.png" class="nav-icon-img" alt="Settings">
+                        <span class="nav-text">Settings</span>
+                    </a>
+                </nav>
+            </aside>
+
+            <main class="main-content">
+                <header class="top-bar">
+                    <div class="brand-header">
+                        <img src="assets/logo.png" alt="Logo" class="app-logo-inline">
+                        <div class="header-text">
+                            <h1>Leaderboard</h1>
+                            <p class="subtitle">Rank up and connect with other Architects.</p>
+                        </div>
+                    </div>
+                    <div class="currency-badges">
+                        <div class="badge xp-badge"><span id="user-xp">0</span> XP</div>
+                        <div class="badge coin-badge"><span id="user-coins">0</span> 💰</div>
+                    </div>
+                </header>
+
+                <div class="dashboard-grid" style="display: block;">
+                    <section class="card">
+                        <div style="text-align: center; margin-bottom: 10px;">
+                            <h2>Top 100 Architects</h2>
+                            <p class="subtitle" style="color: var(--text-muted);">Ranked by Overall Performance Rating (Out of 10)</p>
+                        </div>
+
+                        <div id="leaderboardList">
+                            <div class="loading">Calculating global ratings... 📈</div>
+                        </div>
+                    </section>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <div id="chatModal" class="chat-modal-overlay">
+        <div class="chat-modal-header">
+            <span id="chatModalTitle">Chat</span>
+            <div class="chat-header-actions">
+                <a href="messages.html"><button class="header-action-btn" id="maximizeChatBtn" onclick="">◻</button></a>
+                <button class="header-action-btn" onclick="window.closeChat()">✖</button>
+            </div>
+        </div>
+        <div class="chat-modal-messages" id="chatModalMessages"></div>
+        <form class="chat-modal-input" id="chatModalForm">
+            <input type="text" id="chatInput" placeholder="Send a message..." required autocomplete="off">
+            <button type="submit" id="sendBtn">Send</button>
+        </form>
+    </div>
+
+    <script type="module" src="app.js"></script>
+
+    <script type="module">
+        import { db, auth } from './firebase-config.js';
+        import { collection, getDocs, addDoc, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+        let currentUserUid = null;
+        let activeChatroomId = null;
+        let activeChatUserId = null;
+        let currentSnapshotUnsubscribe = null;
+
+        // 1. Wait for auth to get currentUserUid before loading leaderboard
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                currentUserUid = user.uid;
+                loadLeaderboard();
+            }
+        });
+
+        // 2. Load Leaderboard Logic
+        async function loadLeaderboard() {
+            const leaderboardList = document.getElementById('leaderboardList');
+
+            try {
+                const querySnapshot = await getDocs(collection(db, "users"));
+                let rawUsers = [];
+                let highestRawScore = 0;
+
+                querySnapshot.forEach((doc) => {
+                    const data = doc.data();
+                    const uid = doc.id;
+                    
+                    let totalMinutes = 0;
+                    if (data.history && data.history.timerSessions) {
+                        data.history.timerSessions.forEach(session => {
+                            totalMinutes += (session.duration || 0);
+                        });
+                    }
+                    const totalHours = (totalMinutes / 60).toFixed(1);
+
+                    let tasksCompleted = 0;
+                    if (data.tasks) {
+                        tasksCompleted = data.tasks.filter(t => t.completed).length;
+                    }
+
+                    let totalHabitChecks = 0;
+                    if (data.habits) {
+                        data.habits.forEach(h => {
+                            if (h.completedDates) totalHabitChecks += h.completedDates.length;
+                        });
+                    }
+
+                    const xp = data.xp || 0;
+                    const rawScore = xp + (totalMinutes) + (tasksCompleted * 15) + (totalHabitChecks * 10);
+
+                    if (rawScore > highestRawScore) highestRawScore = rawScore;
+
+                    rawUsers.push({
+                        uid: uid, 
+                        username: data.username || 'Unknown',
+                        pfp: data.pfp || '',
+                        objective: data.objective || 'No objective set',
+                        level: data.level || 1,
+                        totalHours: totalHours,
+                        rawScore: rawScore
+                    });
+                });
+
+                let finalUsers = rawUsers.map(user => {
+                    let rating = highestRawScore > 0 ? (user.rawScore / highestRawScore) * 10 : 1.0;
+                    rating = Math.max(1.0, rating); 
+                    return { ...user, rating: rating.toFixed(1) };
+                });
+
+                finalUsers.sort((a, b) => b.rating - a.rating || b.level - a.level);
+                finalUsers = finalUsers.slice(0, 100);
+
+                leaderboardList.innerHTML = finalUsers.map((user, index) => {
+                    const rank = index + 1;
+                    let rankDisplay = rank;
+                    if (rank === 1) rankDisplay = '🥇';
+                    if (rank === 2) rankDisplay = '🥈';
+                    if (rank === 3) rankDisplay = '🥉';
+
+                    const hasPfp = user.pfp && user.pfp.trim() !== '';
+                    const pfpStyle = hasPfp ? `background-image: url('${user.pfp}'); color: transparent;` : '';
+                    const pfpText = hasPfp ? '' : '🏗️';
+                    
+                    // Don't show the message button on your own profile row
+                    const messageBtn = user.uid !== currentUserUid 
+                        ? `<button class="dm-action-btn" onclick="window.openChat('${user.uid}', '${user.username}')">💬 Message</button>` 
+                        : '';
+
+                    return `
+                        <div class="leaderboard-item">
+                            <div class="rank">${rankDisplay}</div>
+                            <div class="lb-pfp" style="${pfpStyle}">${pfpText}</div>
+                            <div class="user-info">
+                                <h3>@${user.username} <span class="lb-level-badge">Lvl ${user.level}</span></h3>
+                                <p class="objective">${user.objective}</p>
+                            </div>
+                            <div class="stats">
+                                <span class="rating-badge">⭐ ${user.rating} / 10</span>
+                                <span class="hours-text">${user.totalHours} hrs focused</span>
+                            </div>
+                            ${messageBtn}
+                        </div>
+                    `;
+                }).join('');
+
+            } catch (error) {
+                console.error("Error fetching leaderboard:", error);
+                leaderboardList.innerHTML = '<div class="loading" style="color: red;">Failed to load leaderboard.</div>';
+            }
+        }
+
+        // 3. Chat Logic
+        window.openChat = function(targetUid, targetUsername) {
+            const chatModal = document.getElementById('chatModal');
+            document.getElementById('chatModalTitle').textContent = `@${targetUsername}`;
+            chatModal.classList.add('active');
+
+            activeChatUserId = targetUid;
+            activeChatroomId = [currentUserUid, targetUid].sort().join('_');
+            
+            listenToMessages(activeChatroomId);
+        };
+
+        window.closeChat = function() {
+            const chatModal = document.getElementById('chatModal');
+            chatModal.classList.remove('active');
+            
+            // Auto-minimize when closed so it doesn't open giant next time
+            chatModal.classList.remove('maximized');
+            document.getElementById('maximizeChatBtn').innerHTML = '◻';
+
+            if (currentSnapshotUnsubscribe) {
+                currentSnapshotUnsubscribe(); 
+            }
+        };
+
+        // Window toggle maximize function
+        window.toggleMaximize = function() {
+            const chatModal = document.getElementById('chatModal');
+            const maxBtn = document.getElementById('maximizeChatBtn');
+            
+            chatModal.classList.toggle('maximized');
+            
+            if (chatModal.classList.contains('maximized')) {
+                maxBtn.innerHTML = '❐'; // Change icon to restore
+            } else {
+                maxBtn.innerHTML = '◻'; // Change icon to maximize
+            }
+        };
+
+        function listenToMessages(roomId) {
+            const messagesContainer = document.getElementById('chatModalMessages');
+            
+            if (currentSnapshotUnsubscribe) currentSnapshotUnsubscribe();
+
+            messagesContainer.innerHTML = '<div style="text-align: center; color: #aaa; margin-top: 20px;">Loading...</div>';
+
+            const messagesRef = collection(db, "chats", roomId, "messages");
+            const q = query(messagesRef, orderBy("timestamp", "asc"));
+
+            currentSnapshotUnsubscribe = onSnapshot(q, (snapshot) => {
+                messagesContainer.innerHTML = ''; 
+                
+                if (snapshot.empty) {
+                    messagesContainer.innerHTML = '<div style="text-align:center; color:#aaa; margin-top:50px;">No messages yet. Say hi! 👋</div>';
+                    return;
+                }
+
+                snapshot.forEach((doc) => {
+                    const msg = doc.data();
+                    const isMe = msg.senderId === currentUserUid;
+
+                    const msgDiv = document.createElement('div');
+                    msgDiv.className = `msg-wrapper ${isMe ? 'msg-sent' : 'msg-received'}`;
+                    msgDiv.innerHTML = `<div class="msg-bubble">${escapeHTML(msg.text)}</div>`;
+                    messagesContainer.appendChild(msgDiv);
+                });
+
+                // Scroll to bottom
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            });
+        }
+
+        document.getElementById('chatModalForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const input = document.getElementById('chatInput');
+            const btn = document.getElementById('sendBtn');
+            const text = input.value.trim();
+            
+            if (!text || !activeChatroomId) return;
+
+            input.value = ''; 
+            btn.disabled = true; 
+
+            try {
+                await addDoc(collection(db, "chats", activeChatroomId, "messages"), {
+                    text: text,
+                    senderId: currentUserUid,
+                    timestamp: serverTimestamp()
+                });
+            } catch (error) {
+                console.error("Error sending message: ", error);
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+    </script>
+    
+</body>
+
+</html>
+

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Architect OS - Settings</title>
+    <link rel="stylesheet" href="style.css">
+ <script>
+    (function() {
+        try {
+            // Ab seedha 'architect_theme' check karega (fast load ke liye)
+            const savedTheme = localStorage.getItem('architect_theme');
+            if (savedTheme) {
+                document.documentElement.className = 'theme-' + savedTheme;
+                document.addEventListener('DOMContentLoaded', () => {
+                    document.body.className = 'theme-' + savedTheme;
+                });
+            }
+        } catch (e) { console.error("Theme flash fix error", e); }
+    })();
+</script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div id="appWrapper">
+        <div class="app-container">
+
+            <aside class="sidebar">
+                <div class="profile-section">
+                    <div class="avatar-circle" id="userPfpDisplay">🏗️</div>
+                    <h3 id="userNameDisplay">Architect</h3>
+                    <p id="userUsernameDisplay">@architect_01</p>
+                    <div class="level-badge" id="lvlBadge">Lvl 1</div>
+                </div>
+                <nav class="nav-menu">
+                    <a href="index.html" class="nav-item">
+                        <img src="assets/icon-dashboard.png" class="nav-icon-img" alt="Dashboard">
+                        <span class="nav-text">Dashboard</span>
+                    </a>
+                    <a href="social.html" class="nav-item">
+                        <img src="assets/icon-social.png" class="nav-icon-img" alt="Social">
+                        <span class="nav-text">Social</span>
+                    </a>
+                    <a href="leaderboard.html" class="nav-item">
+                        <img src="assets/icon-leaderboard.png" class="nav-icon-img">
+                        <span class="nav-text">leaderboard</span>
+
+
+                        <a href="shop.html" class="nav-item">
+                            <img src="assets/icon-shop.png" class="nav-icon-img" alt="Shop">
+                            <span class="nav-text">Shop</span>
+                        </a>
+                        <a href="settings.html" class="nav-item  active">
+                            <img src="assets/icon-settings.png" class="nav-icon-img">
+                            <span class="nav-text">Settings</span>
+
+
+                        </a>
+                    </a>
+                </nav>
+            </aside>
+
+            <main class="main-content">
+                <header class="top-bar">
+                    <div class="brand-header">
+                        <img src="assets/logo.png" alt="Architect OS" class="app-logo-inline">
+                        <div class="header-text">
+                            <h1>Settings</h1>
+                            <p class="subtitle">Customize your environment.</p>
+                        </div>
+                    </div>
+                    <div class="currency-badges">
+                        <div class="badge xp-badge"><span id="user-xp">0</span> XP</div>
+                        <div class="badge coin-badge"><span id="user-coins">0</span> 💰</div>
+                    </div>
+                </header>
+
+                <div class="settings-container">
+
+                    <section class="card settings-card" style="margin-bottom: 30px;">
+                        <h2>Account & Cloud Sync</h2>
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <h3 id="accountStatusText">Connected to Cloud</h3>
+                                <p id="accountEmailText">Syncing your progress automatically.</p>
+                            </div>
+                            <div class="setting-action">
+                                <button class="btn" id="logoutBtn" style="background-color: #EF4444; color: white;">Log
+                                    Out</button>
+                            </div>
+                        </div>
+                    </section>
+<section class="card" style="margin-top: 20px; padding: 20px; border-radius: 16px; background: var(--bg-card, #ffffff); box-shadow: 0 10px 25px rgba(0,0,0,0.05); border: 1px solid var(--border-color, #E6E6FA);">
+    
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; border-bottom: 2px solid #f0f0f5; padding-bottom: 15px; margin-bottom: 20px; gap: 15px;">
+        <h2 style="margin: 0; font-size: 1.6rem; color: var(--text-main, #333); display: flex; align-items: center; gap: 8px;">
+            📊 <span>Command Center</span>
+        </h2>
+        
+        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 8px; background: #f0f4f8; padding: 8px 14px; border-radius: 10px; border: 1px solid #d1d5db; transition: all 0.3s ease;">
+                <select id="timeframeSelect" style="background: transparent; border: none; font-size: 0.95rem; font-weight: 700; color: #333; cursor: pointer; outline: none;">
+                    <option value="today">Today</option>
+                    <option value="week">This Week</option>
+                    <option value="month">This Month</option>
+                    <option value="custom">Specific Date</option>
+                </select>
+                <input type="date" id="customDateSelector" style="display: none; padding: 4px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.85rem; outline: none;">
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 8px; background: #f8f9fa; padding: 8px 14px; border-radius: 10px; border: 1px solid #e2e8f0; transition: all 0.3s ease;">
+                <label for="focusTargetInput" style="font-size: 0.85rem; color: #64748b; font-weight: 700;">Daily Goal (Mins):</label>
+                <input type="number" id="focusTargetInput" placeholder="120" step="10" min="10" max="720" style="width: 70px; padding: 4px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; font-weight: bold; text-align: center; outline: none;">
+                <button id="saveTargetBtn" style="background: #10B981; color: white; border: none; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; font-weight: 800; text-transform: uppercase; transition: transform 0.1s, background 0.3s;">Set</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="analyticsContainer" style="min-height: 300px; position: relative;">
+        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: #94a3b8; padding: 50px 0;">
+            <div style="font-size: 3rem; margin-bottom: 15px; animation: pulse 1.5s infinite;">🧠</div>
+            <p style="margin: 0; font-family: monospace; font-size: 1rem; font-weight: 600; letter-spacing: 1px;">Compiling your metrics...</p>
+        </div>
+    </div>
+</section>
+
+<style>
+    @keyframes pulse { 0% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.1); opacity: 0.7; } 100% { transform: scale(1); opacity: 1; } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+                    <section class="card settings-card" style="margin-bottom: 30px;">
+                        <h2>Edit Profile</h2>
+
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <h3>Profile Picture</h3>
+                                <p>Upload a custom avatar (Max 2MB).</p>
+                            </div>
+                            <div class="setting-action">
+                                <input type="file" id="pfpUpload" accept="image/png, image/jpeg" style="display: none;">
+                                <button class="btn secondary-btn"
+                                    onclick="document.getElementById('pfpUpload').click()">Upload Image</button>
+                            </div>
+                        </div>
+
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <h3>Display Name</h3>
+                            </div>
+                            <div class="setting-action">
+                                <input type="text" id="editNameInput" class="theme-dropdown" style="width: 200px;">
+                            </div>
+                        </div>
+
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <h3>Username</h3>
+                            </div>
+                            <div class="setting-action">
+                                <input type="text" id="editUsernameInput" class="theme-dropdown" style="width: 200px;">
+                            </div>
+                        </div>
+
+                        <button class="btn primary-btn" id="saveProfileBtn" style="margin-top: 20px;">Save
+                            Profile</button>
+                    </section>
+
+
+                    <section class="card settings-card" style="margin-bottom: 30px; border: 2px solid #d8b4fe;">
+                        <h2>Primary Objective</h2>
+                        <p class="subtitle">Your ultimate mission (e.g., Get into IIT).</p>
+                        <div class="setting-row"
+                            style="margin-top: 15px; display: flex; align-items: center; gap: 15px;">
+                            <div id="objectiveDisplay" style="flex-grow: 1; font-weight: 800; color: #1e293b;">
+                                <span style="opacity: 0.5;">No objective set yet.</span>
+                            </div>
+                            <div style="display: flex; gap: 8px;">
+                                <input type="text" id="objectiveInput" class="theme-dropdown"
+                                    placeholder="Enter mission..." style="width: 200px; padding: 8px;">
+                                <button class="btn primary-btn"
+                                    onclick="window.saveObjective(document.getElementById('objectiveInput').value)">Set</button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="card settings-card" style="margin-bottom: 30px;">
+                        <h2>Daily Habits</h2>
+                        <p class="subtitle">Small wins every single day.</p>
+                        <div style="margin-top: 15px;">
+                            <div style="display: flex; gap: 8px; margin-bottom: 15px;">
+                                <input type="text" id="habitInput" class="theme-dropdown"
+                                    placeholder="New habit (e.g. Meditate)..." style="flex-grow: 1; padding: 8px;">
+                                <button class="btn secondary-btn"
+                                    onclick="window.addHabit(document.getElementById('habitInput').value)">Add</button>
+                            </div>
+                            <div id="habitsList" style="display: flex; flex-direction: column; gap: 10px;">
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="card settings-card">
+                        <h2>Appearance</h2>
+
+                        <section class="card settings-card">
+                            <h2>Appearance</h2>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <h3>Interface Theme</h3>
+                                    <p>Select the visual style of Architect OS.</p>
+                                </div>
+                                <div class="setting-action">
+                                    <select id="themeSelect" class="theme-dropdown">
+                                        <option value="gamify">Arcade (Gamify)</option>
+                                        <option value="cute">Cozy (Cute)</option>
+                                        <option value="nature">Nature (green)</option>
+                                        <option value="nerd-light">Nerd (light)</option>
+                                        <option value="light">Architect (Light)</option>
+                                        <option value="dark">Night Shift (Dark)</option>
+
+                                    </select>
+                                </div>
+                            </div>
+                        </section>
+                </div>
+            </main>
+        </div>
+    </div>
+    
+    <script type="module" src="app.js"></script>
+    <script type="module" src="settings.js"></script>
+</body>
+
+</html>

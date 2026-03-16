@@ -1,0 +1,2075 @@
+/* =============================================================
+   1. CORE THEMES & DICTIONARY (Merged & Fixed)
+   ============================================================= */
+
+/* BASE / LIGHT THEME (Beige, White, Lavender) */
+:root, .theme-light {
+    --bg-color: #F5F5DC; /* Beige background */
+    --card-bg: #FFFFFF; /* White cards */
+    --border-color: #E6E6FA; /* Lavender borders */
+    --text-main: #1F2937;
+    --text-muted: #6B7280;
+    --timer-blue: #3B82F6; /* Solid Blue timer */
+    --accent-primary: #E6E6FA; /* Lavender highlights */
+    --accent-secondary: #CDB4DB;
+    --gold: #F59E0B;
+    --timer-shadow: rgba(59, 130, 246, 0.4);
+    --card-shadow: 0 10px 30px rgba(0,0,0,0.03);
+}
+
+/* DARK THEME */
+.theme-dark, body.theme-dark {
+    --bg-color: #121212; 
+    --card-bg: #1E1E1E; 
+    --border-color: #333333; 
+    --text-main: #F3F4F6;
+    --text-muted: #9CA3AF;
+    --timer-blue: #3B82F6; 
+    --accent-primary: #374151; 
+    --accent-secondary: #4B5563;
+    --gold: #FBBF24;
+    --timer-shadow: rgba(59, 130, 246, 0.4);
+    --card-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+/* CINEMATIC THEME (Ultra Dark, High Contrast) */
+body.theme-cinematic {
+    --bg-color: #050505;
+    --card-bg: #0A0A0A;
+    --text-main: #F5F5F5;
+    --text-muted: #666666;
+    --accent-primary: #1A1A1A;
+    --accent-secondary: #333333;
+    --gold: #D4AF37; 
+    --timer-blue: #1E3A8A; 
+    --timer-shadow: 0 0 40px rgba(30, 58, 138, 0.8);
+    --border-color: #111111;
+    --card-shadow: inset 0 0 20px rgba(255,255,255,0.02);
+}
+
+/* GAMIFY THEME (Cyberpunk / Arcade) */
+body.theme-gamify {
+    --bg-color: #0F172A;
+    --card-bg: #1E293B;
+    --text-main: #F8FAFC;
+    --text-muted: #94A3B8;
+    --accent-primary: #EC4899; 
+    --accent-secondary: #8B5CF6; 
+    --gold: #FBBF24;
+    --timer-blue: #0EA5E9; 
+    --timer-shadow: 0 0 25px rgba(14, 165, 233, 0.8);
+    --border-color: #334155;
+    --card-shadow: 4px 4px 0px rgba(0,0,0,0.5); 
+}
+
+/* CUTE THEME (Pastel & Soft) */
+body.theme-cute {
+    --bg-color: #FFF0F5; 
+    --card-bg: #FFFFFF;
+    --text-main: #5D4037;
+    --text-muted: #8D6E63;
+    --accent-primary: #FFB6C1; 
+    --accent-secondary: #FF69B4;
+    --gold: #FFA07A;
+    --timer-blue: #87CEEB; 
+    --timer-shadow: 0 8px 20px rgba(135, 206, 235, 0.4);
+    --border-color: #FFE4E1;
+    --card-shadow: 0 10px 30px rgba(255, 182, 193, 0.15);
+}
+
+/* =========================================
+   2. MAIN STRUCTURAL CSS
+   ========================================= */
+
+body {
+    margin: 0;
+    font-family: 'Inter', sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    display: flex;
+    height: 100vh;
+
+    transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+
+.main-content {
+    flex: 1;
+    padding: 40px;
+    height: 100vh;
+    overflow-y: auto; /* Enable scrolling only here */
+    scrollbar-width: thin; /* Clean scrollbar for modern browsers */
+    scrollbar-color: var(--border-color) transparent;
+}
+.app-container { display: flex; width: 100%; max-width: 1600px; margin: 0 auto; }
+
+/* =========================================
+   3. BRANDING & LOGO ALIGNMENT
+   ========================================= */
+.brand-header, .brand-section {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    text-align: left;
+}
+
+.app-logo, .app-logo-inline {
+    width: 45px !important; /* FIXED: Logo size locked */
+    height: 45px !important;
+    object-fit: contain;
+    border-radius: 8px;
+    filter: drop-shadow(0px 4px 10px rgba(0,0,0,0.1));
+    transition: transform 0.3s ease;
+}
+
+.app-logo:hover { transform: scale(1.05); }
+
+/* Sidebar & Theme Switcher */
+.sidebar {
+    width: 250px;
+    background-color: var(--card-bg);
+    padding: 30px 20px;
+    display: flex; flex-direction: column;
+    border-right: 1px solid var(--border-color);
+    transition: background-color 0.4s ease, border-color 0.4s ease;
+}
+
+.profile-section { text-align: center; margin-bottom: 20px; }
+.avatar-circle {
+    font-size: 40px; background-color: var(--accent-primary);
+    width: 80px; height: 80px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 15px; transition: background-color 0.4s ease;
+    background-size: cover; background-position: center;
+}
+.level-badge { background-color: var(--text-main); color: var(--bg-color); padding: 4px 12px; border-radius: 20px; font-weight: 600; font-size: 14px; }
+
+/* Navigation */
+.nav-menu { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+.nav-item {
+    display: flex; align-items: center; gap: 12px; padding: 12px 20px;
+    font-size: 16px; font-weight: 600; color: var(--text-muted);
+    border-radius: 16px; cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    text-decoration: none;
+}
+.nav-item:hover, .nav-item.active { background-color: var(--accent-primary); color: var(--text-main); }
+.nav-icon-img { width: 24px; height: 24px; object-fit: contain; transition: transform 0.3s ease; }
+.nav-item.active .nav-icon-img { transform: scale(1.15); }
+
+/* Main Content & Cards */
+.main-content { flex: 1; padding: 40px; overflow-y: auto; }
+.top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+h1 { margin: 0; font-size: 28px; }
+.subtitle { margin: 5px 0 0 0; color: var(--text-muted); }
+
+.currency-badges { display: flex; gap: 15px; }
+.badge { padding: 8px 16px; border-radius: 20px; font-weight: 800; background: var(--card-bg); box-shadow: var(--card-shadow); border: 1px solid var(--border-color); }
+.coin-badge { color: var(--gold); }
+.xp-badge { color: var(--timer-blue); }
+
+.dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+.card { background-color: var(--card-bg); padding: 30px; border-radius: 24px; box-shadow: var(--card-shadow); border: 1px solid var(--border-color); transition: all 0.4s ease; }
+.card h2 { margin-top: 0; font-size: 20px; border-bottom: 2px solid var(--accent-primary); padding-bottom: 10px; display: inline-block; }
+
+/* The Blue Timer Pill */
+.timer-card { text-align: center; }
+.timer-pill-container { display: flex; justify-content: center; margin: 40px 0; }
+.blue-pill {
+    background-color: var(--timer-blue);
+    color: #FFFFFF; 
+    font-size: 64px; font-weight: 800; padding: 15px 45px; border-radius: 100px;
+    box-shadow: var(--timer-shadow); cursor: grab; transition: background-color 0.4s ease, box-shadow 0.4s ease;
+}
+.blue-pill:active { cursor: grabbing; }
+
+.timer-controls { display: flex; gap: 15px; justify-content: center; }
+.btn { border: none; padding: 12px 24px; border-radius: 12px; font-weight: 600; cursor: pointer; transition: transform 0.1s; }
+.btn:active { transform: scale(0.95); }
+.primary-btn { background-color: var(--accent-secondary); color: #fff; }
+.secondary-btn { background-color: var(--bg-color); color: var(--text-muted); border: 1px solid var(--border-color); }
+
+/* Quests */
+.quest-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 15px; }
+.quest-item { display: flex; justify-content: space-between; align-items: center; padding: 15px; border-radius: 12px; border: 1px solid var(--border-color); background-color: var(--bg-color); transition: opacity 0.3s; }
+.quest-info { display: flex; flex-direction: column; gap: 4px; }
+.quest-title { font-weight: 600; }
+.quest-reward { font-size: 13px; color: var(--gold); font-weight: 800; }
+.claim-btn { background-color: var(--accent-primary); color: var(--text-main); padding: 8px 16px; font-size: 14px; border: 1px solid var(--border-color); cursor: pointer; }
+
+/* =========================================
+   4. SETTINGS PAGE STYLES
+   ========================================= */
+.settings-container { max-width: 800px; margin: 0 auto; }
+.setting-row { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; border-bottom: 1px solid var(--border-color); }
+.setting-row:last-child { border-bottom: none; }
+.setting-info h3 { margin: 0 0 5px 0; font-size: 16px; }
+.setting-info p { margin: 0; font-size: 13px; color: var(--text-muted); }
+.theme-dropdown { padding: 10px 15px; border-radius: 8px; background: var(--bg-color); color: var(--text-main); border: 1px solid var(--border-color); font-family: 'Inter', sans-serif; cursor: pointer; font-size: 14px; outline: none; transition: border-color 0.2s; width: 100%; box-sizing: border-box;}
+.theme-dropdown:focus { border-color: var(--timer-blue); }
+
+/* =========================================
+   5. ADVANCED TIMER & FORM CONTROLS
+   ========================================= */
+.input-group { display: flex; flex-direction: column; text-align: left; margin-bottom: 15px; }
+.input-group label, .setting-col label { font-size: 12px; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; letter-spacing: 0.5px; }
+.input-group input, .setting-col input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-main); font-family: inherit; font-size: 14px; box-sizing: border-box; transition: border-color 0.2s; outline: none; }
+.input-group input:focus, .setting-col input:focus { border-color: var(--timer-blue); }
+
+.settings-row { display: flex; gap: 15px; margin-bottom: 15px; }
+.setting-col { flex: 1; display: flex; flex-direction: column; text-align: left; }
+
+.toggle-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; font-weight: 600; font-size: 14px; color: var(--text-main); padding: 5px 0; }
+.switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--border-color); transition: .3s; border-radius: 34px; }
+.slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: var(--card-bg); transition: .3s; border-radius: 50%; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+input:checked + .slider { background-color: var(--timer-blue); }
+input:checked + .slider:before { transform: translateX(20px); }
+
+.session-label { font-weight: 800; font-size: 16px; color: var(--text-muted); margin-top: 20px; margin-bottom: 0; text-transform: uppercase; letter-spacing: 1px;}
+.progress-container { width: 100%; background-color: var(--border-color); border-radius: 10px; height: 8px; margin: 20px 0; overflow: hidden; }
+.progress-bar { height: 100%; background-color: var(--timer-blue); width: 0%; transition: width 1s linear; }
+
+.dashboard-col { display: flex; flex-direction: column; gap: 30px; }
+
+/* To-Do Input Area */
+.todo-adder { display: flex; gap: 10px; margin-bottom: 20px; }
+.todo-adder input { flex: 1; padding: 12px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-main); outline: none; font-family: inherit; transition: border-color 0.2s; }
+.todo-adder input:focus { border-color: var(--timer-blue); }
+.todo-adder button { padding: 10px 15px; font-size: 18px; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+.completed-text { text-decoration: line-through; opacity: 0.4; transition: all 0.3s ease; }
+
+/* =========================================
+   6. CINEMATIC GOAL ANIMATION
+   ========================================= */
+.goal-container { position: relative; margin-bottom: 40px; border-radius: 16px; padding: 2px; background: linear-gradient(45deg, var(--timer-blue), var(--accent-primary), var(--gold)); background-size: 200% 200%; animation: gradientShift 5s ease infinite; overflow: hidden; }
+.goal-content { background-color: var(--card-bg); padding: 20px 30px; border-radius: 14px; text-align: center; position: relative; z-index: 2; }
+.goal-label { font-size: 12px; font-weight: 800; text-transform: uppercase; color: var(--text-muted); letter-spacing: 2px; }
+.goal-text { margin: 10px 0 0 0; font-size: 24px; border: none; color: var(--text-main); text-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+.goal-glow { position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, var(--accent-primary) 0%, transparent 60%); opacity: 0.15; z-index: 1; animation: pulseGlow 4s alternate infinite; }
+
+@keyframes gradientShift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+@keyframes pulseGlow { 0% { transform: scale(0.8); opacity: 0.1; } 100% { transform: scale(1.2); opacity: 0.3; } }
+
+/* =============================================================
+   7. BLUR & INEVITABLE AUTH MODAL
+   ============================================================= */
+.blurred-dashboard { filter: blur(8px) grayscale(30%); pointer-events: none; user-select: none; height: 100vh; overflow: hidden; }
+.auth-modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(4px); z-index: 9999; display: flex; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; }
+.auth-modal-content { display: flex; max-width: 900px; width: 100%; background-color: var(--card-bg); border-radius: 24px; overflow: hidden; box-shadow: 0 25px 50px rgba(0,0,0,0.25); border: 1px solid var(--border-color); }
+.modal-features { flex: 1.2; background-color: var(--bg-color); padding: 40px; border-right: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 20px; overflow-y: auto; max-height: 60vh; }
+.modal-login-section { flex: 1; padding: 60px 40px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+.feature-image-placeholder { width: 100%; aspect-ratio: 16 / 9; background: var(--border-color); border-radius: 12px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; border: 2px dashed var(--text-muted); }
+.ratio-img { width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0; opacity: 0; }
+.placeholder-text { text-align: center; color: var(--text-muted); font-size: 14px; font-weight: 600; z-index: 1; }
+
+/* =============================================================
+   8. RESPONSIVE DESIGN (Mobile Fixes & Layouts)
+   ============================================================= */
+@media (max-width: 900px) { 
+    .dashboard-grid { grid-template-columns: 1fr; } 
+}
+
+@media (max-width: 768px) {
+    body { height: auto; overflow-y: auto; }
+    .app-container { flex-direction: column; }
+    
+    .main-content { padding: 20px; padding-bottom: 120px; } /* Room for bottom nav */
+
+    /* FIXED: Mobile Top Bar & Header Centering */
+    .brand-header, .top-bar {
+        flex-direction: column;
+        text-align: center;
+        align-items: center;
+        gap: 15px;
+    }
+    
+    /* FIXED: The Profile Section is now teleported to the top right of the screen! */
+    .profile-section {
+        display: flex;
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        flex-direction: row-reverse;
+        align-items: center;
+        gap: 10px;
+        z-index: 100;
+        margin: 0;
+    }
+    
+    .profile-section h3, .profile-section p, .level-badge { display: none; } /* Hide text, keep avatar */
+    
+    .avatar-circle {
+        width: 45px; height: 45px;
+        font-size: 20px; margin: 0;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    /* The Bottom Nav Bar */
+    .sidebar {
+        position: fixed; bottom: 0; left: 0; width: 100%; height: 75px;
+        flex-direction: row; padding: 0 10px; 
+        border-top: 1px solid var(--border-color); border-right: none;
+        z-index: 1000; box-shadow: 0 -5px 20px rgba(0,0,0,0.03);
+        background: var(--card-bg); 
+        backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    }
+    
+    body.theme-dark .sidebar, body.theme-gamify .sidebar, body.theme-cinematic .sidebar {
+        background: var(--card-bg); 
+    }
+    
+    .nav-menu { flex-direction: row; width: 100%; justify-content: space-around; align-items: center; height: 100%; gap: 0; margin-top: 0; }
+    .nav-item { flex-direction: column; justify-content: center; align-items: center; padding: 10px; background: transparent !important; width: 65px; height: 65px; }
+    .nav-text { display: none; }
+    .nav-icon-img { width: 28px; height: 28px; }
+    
+    /* The iOS Active Dot */
+    .nav-item.active::after { content: ''; position: absolute; bottom: 10px; width: 5px; height: 5px; background-color: var(--timer-blue); border-radius: 50%; box-shadow: 0 0 8px var(--timer-shadow); }
+    .nav-item.active .nav-icon-img { transform: translateY(-4px) scale(1.15); }
+
+    /* FIXED: Center the Settings Items on Mobile */
+    .setting-row { flex-direction: column; align-items: center; text-align: center; gap: 15px; padding: 20px 0;}
+    .setting-action { width: 100%; display: flex; justify-content: center; }
+
+    .blue-pill { font-size: 48px; padding: 10px 30px; }
+    
+    .auth-modal-content { flex-direction: column; max-height: 90vh; overflow-y: auto; }
+    .modal-features { border-right: none; border-bottom: 1px solid var(--border-color); padding: 20px; }
+    .modal-login-section { padding: 30px 20px; }
+}
+
+#successModal .card {
+    animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes popIn {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+/* Hide profile on mobile dashboard */
+@media (max-width: 900) {
+    .profile-card-desktop {
+        display: none ;
+    }
+    
+    /* Optional: Make the remaining cards take up the full width */
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* =========================================
+   2. MAIN STRUCTURAL CSS (MODIFIED)
+   ========================================= */
+
+.app-container { 
+    display: flex; 
+    width: 100vw;       /* Forces it to full screen width */
+    height: 100vh; 
+    margin: 0;          /* Removes the centering gap */
+    overflow: hidden;   /* Prevents double scrollbars */
+}
+
+.main-content {
+    flex: 1;            /* This makes the content take ALL remaining space */
+    padding: 40px;
+    height: 100vh;
+    overflow-y: auto; 
+    box-sizing: border-box; /* Ensures padding doesn't push the div out */
+}
+
+/* Ensure the grid doesn't cap its own width */
+.dashboard-grid, .settings-grid { 
+    display: grid; 
+    width: 100%;        /* Fills the main-content area */
+    gap: 30px; 
+}
+
+/* =========================================
+   MOBILE VERSION FIXES (Architect OS)
+   ========================================= */
+@media (max-width: 768px) {
+    /* 1. Header Layout: Logo Left, Coins Right */
+    .top-bar {
+        flex-direction: row !important; /* Force row on mobile */
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 20px;
+        margin-bottom: 20px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .brand-header {
+        flex-direction: row !important;
+        gap: 10px;
+        text-align: left;
+    }
+
+    /* Hide subtitle on mobile to save space */
+    .header-text p.subtitle {
+        display: none;
+    }
+
+    .header-text h1 {
+        font-size: 18px !important;
+        margin: 0;
+    }
+
+    /* 2. Currency Badges: Top Right */
+    .currency-badges {
+        gap: 8px;
+    }
+
+    .badge {
+        padding: 6px 10px;
+        font-size: 12px;
+        border-radius: 12px;
+    }
+
+    /* 3. The "Bad" Profile Picture Fix */
+    /* This ensures the circle stays a circle and the image fills it perfectly */
+    .avatar-circle, #userPfpDisplay {
+        width: 60px !important;
+        height: 60px !important;
+        min-width: 60px;
+        min-height: 60px;
+        font-size: 24px;
+        margin: 0 auto 10px auto;
+        border: 3px solid var(--border-color);
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    /* Sidebar/Bottom Nav Fix */
+    .sidebar {
+        height: 65px;
+        padding: 0 5px;
+        background: var(--card-bg);
+        backdrop-filter: blur(10px);
+    }
+
+    .nav-item {
+        width: 50px;
+        height: 50px;
+    }
+
+    /* Settings Container spacing */
+    .settings-container {
+        padding: 0 10px;
+    }
+    
+    .card {
+        padding: 20px 15px;
+        border-radius: 16px;
+    }
+}
+
+
+/* =========================================
+   UI REFINEMENT: EDGE-TO-EDGE FIX
+   ========================================= */
+
+@media (max-width: 768px) {
+    /* 1. HIDE Profile Section from the Bottom Menu */
+    .sidebar .profile-section {
+        display: none !important; /* This removes the PFP from the bottom bar */
+    }
+}
+
+
+/* =========================================================
+   NEW ADDITIONS: SOCIAL, PROFILE & MESSAGING LAYOUTS
+   ========================================================= */
+
+/* --- SOCIAL FEED --- */
+.social-feed-layout {
+    max-width: 550px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 30px; 
+    padding-bottom: 50px;
+}
+
+.create-post-card {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 24px;
+}
+
+.post-input-top { display: flex; gap: 15px; }
+.post-input-area { flex-grow: 1; display: flex; flex-direction: column; }
+
+.post-input-area textarea {
+    width: 100%;
+    border: none;
+    resize: none;
+    font-family: inherit;
+    font-size: 1.05rem;
+    outline: none;
+    color: var(--text-main);
+    background: transparent;
+    min-height: 50px;
+    padding-top: 8px;
+}
+
+#imagePreviewContainer {
+    position: relative;
+    display: none;
+    margin-top: 15px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+}
+
+#imagePreview { width: 100%; display: block; max-height: 400px; object-fit: cover; }
+
+#removeImageBtn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(0,0,0,0.6);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.post-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--border-color);
+    padding-top: 15px;
+}
+
+.image-upload-btn {
+    background: none;
+    color: var(--text-muted);
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: color 0.2s;
+    font-size: 0.95rem;
+}
+
+.image-upload-btn:hover { color: var(--timer-blue); }
+.image-upload-btn svg { width: 20px; height: 20px; }
+
+@keyframes slideUpFade {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.social-post-card {
+    animation: slideUpFade 0.4s ease-out forwards;
+    overflow: hidden; 
+    padding: 0; 
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 24px;
+}
+
+.post-header-pad {
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.post-pfp {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: var(--bg-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    background-size: cover;
+    background-position: center;
+    flex-shrink: 0;
+    border: 1px solid var(--border-color);
+}
+
+.post-user-info { display: flex; flex-direction: column; flex-grow: 1; }
+
+.post-username {
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--text-main);
+}
+
+.post-username a { text-decoration: none; color: inherit; transition: color 0.2s; }
+.post-username a:hover { color: var(--timer-blue); }
+
+.post-time { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+
+.post-image {
+    width: 100%;
+    max-height: 500px;
+    object-fit: cover;
+    display: block;
+    background: var(--bg-color);
+}
+
+.post-body-pad { padding: 20px; }
+
+.post-actions-row {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+@keyframes heartPop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.3); }
+    100% { transform: scale(1); }
+}
+
+.icon-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.1s;
+}
+
+.icon-btn:active { transform: scale(0.9); }
+.icon-btn svg { width: 26px; height: 26px; stroke-width: 2; transition: all 0.2s; }
+.icon-btn:hover svg { stroke: var(--timer-blue); }
+.icon-btn.liked svg { animation: heartPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); fill: #e0245e; stroke: #e0245e; }
+
+.post-likes-count { font-weight: 700; font-size: 0.95rem; margin-bottom: 8px; color: var(--text-main); }
+
+.post-caption {
+    font-size: 0.95rem;
+    line-height: 1.5;
+    word-wrap: break-word;
+    margin-bottom: 15px;
+    color: var(--text-main);
+}
+
+.post-caption span { font-weight: 700; margin-right: 5px; }
+
+.comments-section {
+    border-top: 1px solid var(--border-color);
+    padding-top: 15px;
+    margin-top: 15px;
+}
+
+.comments-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 15px;
+    max-height: 150px;
+    overflow-y: auto;
+}
+
+.comment-item { font-size: 0.9rem; line-height: 1.4; color: var(--text-main); }
+.comment-item span { font-weight: 700; margin-right: 5px; }
+
+.comment-input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.comment-input-row input {
+    flex-grow: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    font-size: 0.95rem;
+    padding: 5px 0;
+    color: var(--text-main);
+}
+
+.comment-input-row button {
+    background: none;
+    border: none;
+    color: var(--timer-blue);
+    font-weight: 700;
+    cursor: pointer;
+}
+.comment-input-row button:disabled { color: var(--text-muted); cursor: not-allowed; }
+
+
+/* --- MESSAGING (DMs) --- */
+.dm-layout {
+    display: flex;
+    background: var(--card-bg);
+    border-radius: 24px;
+    box-shadow: var(--card-shadow);
+    border: 1px solid var(--border-color);
+    height: calc(100vh - 160px);
+    overflow: hidden;
+    position: relative;
+}
+
+.dm-sidebar {
+    width: 300px;
+    border-right: 1px solid var(--border-color);
+    background-color: var(--card-bg);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    transition: transform 0.3s ease;
+}
+
+.dm-sidebar-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border-color);
+    background: var(--card-bg);
+}
+
+.dm-tab {
+    flex: 1;
+    padding: 16px 0;
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+}
+
+.dm-tab.active {
+    color: var(--timer-blue);
+    border-bottom-color: var(--timer-blue);
+    background: var(--bg-color);
+}
+
+.user-item {
+    display: flex;
+    align-items: center;
+    padding: 15px 20px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border-color);
+    transition: background 0.2s;
+}
+
+.user-item:hover { background-color: var(--bg-color); }
+.user-item.active-chat { background-color: var(--bg-color); border-left: 4px solid var(--timer-blue); }
+
+.user-item-pfp {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    background-color: var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    background-size: cover;
+    background-position: center;
+    flex-shrink: 0;
+    margin-right: 12px;
+    border: 1px solid var(--card-bg);
+}
+
+.user-item-info { display: flex; flex-direction: column; overflow: hidden; }
+.user-item-name { font-weight: 700; font-size: 0.95rem; color: var(--text-main); white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.user-item-status { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+
+.dm-chat-area {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--bg-color);
+    position: relative;
+    transition: transform 0.3s ease;
+    min-width: 0; 
+}
+
+.mobile-back-btn {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    margin-right: 10px;
+    cursor: pointer;
+    color: var(--text-main);
+}
+
+.chat-header {
+    padding: 20px 25px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--card-bg);
+    z-index: 10;
+}
+
+.chat-header-user { display: flex; align-items: center; gap: 15px; cursor: pointer; transition: opacity 0.2s; min-width: 0; color: var(--text-main); }
+.chat-header-user:hover { opacity: 0.8; }
+
+.view-profile-btn {
+    background: var(--bg-color);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+.view-profile-btn:hover { color: var(--timer-blue); transform: scale(1.05); }
+
+.chat-messages {
+    flex-grow: 1;
+    padding: 25px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    background-color: var(--bg-color);
+}
+
+.message-wrapper { display: flex; gap: 12px; max-width: 85%; }
+.message-received { align-self: flex-start; }
+.message-sent { align-self: flex-end; flex-direction: row-reverse; }
+
+.msg-bubble {
+    background-color: var(--card-bg);
+    padding: 12px 18px;
+    border-radius: 18px 18px 18px 4px;
+    color: var(--text-main);
+    font-size: 0.95rem;
+    line-height: 1.4;
+    word-wrap: break-word;
+    border: 1px solid var(--border-color);
+}
+
+.message-sent .msg-bubble {
+    background-color: var(--timer-blue);
+    color: #fff;
+    border-radius: 18px 18px 4px 18px;
+    border: none;
+}
+
+.msg-bubble.gift-bubble {
+    background: linear-gradient(135deg, var(--gold), var(--timer-blue));
+    border: none;
+    color: #fff;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.msg-time { font-size: 0.7rem; color: var(--text-muted); margin-top: 5px; text-align: right; }
+.message-received .msg-time { text-align: left; }
+
+.chat-input-area {
+    padding: 20px;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    gap: 10px;
+    background: var(--card-bg);
+    align-items: center;
+}
+
+.gift-btn {
+    background: var(--bg-color);
+    border: 1px solid var(--border-color);
+    font-size: 1.3rem;
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s;
+    flex-shrink: 0;
+}
+.gift-btn:hover { transform: scale(1.1); }
+
+.chat-input-area input {
+    flex-grow: 1;
+    padding: 14px 20px;
+    border: 1px solid var(--border-color);
+    border-radius: 25px;
+    font-size: 1rem;
+    outline: none;
+    background: var(--bg-color);
+    color: var(--text-main);
+    transition: border-color 0.2s;
+    min-width: 0; 
+}
+.chat-input-area input:focus { border-color: var(--timer-blue); }
+
+.send-btn {
+    background-color: var(--timer-blue);
+    color: white;
+    border: none;
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.2s;
+    flex-shrink: 0;
+}
+.send-btn:hover { transform: scale(1.05); }
+.send-btn:disabled { background-color: var(--text-muted); cursor: not-allowed; }
+
+.limit-notice {
+    padding: 20px;
+    background: var(--bg-color);
+    border-top: 1px solid var(--gold);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+}
+.limit-notice p { margin: 0; color: var(--gold); font-weight: 600; font-size: 0.95rem; }
+
+.add-friend-btn {
+    background: var(--gold);
+    color: var(--bg-color);
+    border: none;
+    padding: 8px 20px;
+    border-radius: 20px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* Gift Modal */
+.gift-modal-overlay {
+    position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+    background: rgba(0,0,0,0.5);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 9999; opacity: 0; pointer-events: none; transition: opacity 0.3s;
+}
+.gift-modal-overlay.active { opacity: 1; pointer-events: auto; }
+
+.gift-modal-content {
+    background: var(--card-bg);
+    width: 90%; max-width: 400px;
+    border-radius: 12px; padding: 20px;
+    box-shadow: var(--card-shadow);
+    border: 1px solid var(--border-color);
+}
+
+.gift-modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 15px; }
+.gift-modal-header h3 { margin: 0; color: var(--text-main); }
+.close-gift-btn { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--text-muted); }
+
+.inventory-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; max-height: 300px; overflow-y: auto; }
+.inventory-item { background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 8px; padding: 15px; text-align: center; cursor: pointer; transition: all 0.2s; }
+.inventory-item:hover { border-color: var(--gold); transform: translateY(-2px); }
+.inventory-item-icon { font-size: 2rem; margin-bottom: 5px; }
+.inventory-item-name { font-weight: 700; font-size: 0.9rem; color: var(--text-main); }
+
+/* --- PROFILE PAGE --- */
+.profile-header-card {
+    background: var(--card-bg);
+    padding: 30px;
+    border-radius: 24px;
+    box-shadow: var(--card-shadow);
+    border: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    margin-bottom: 20px;
+}
+
+.profile-pfp-large {
+    width: 110px; height: 110px; border-radius: 50%;
+    background-color: var(--bg-color);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 3.5rem; background-size: cover; background-position: center;
+    border: 3px solid var(--border-color); flex-shrink: 0;
+}
+
+.profile-info { flex-grow: 1; }
+.profile-name-row { display: flex; align-items: center; gap: 15px; margin-bottom: 8px; }
+.profile-username { font-size: 1.6rem; font-weight: 800; margin: 0; color: var(--text-main); }
+.profile-bio { color: var(--text-muted); font-size: 1rem; line-height: 1.5; margin-bottom: 15px; max-width: 600px; }
+
+.profile-actions { display: flex; gap: 10px; }
+.action-btn {
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    padding: 8px 18px; border-radius: 8px; font-weight: 700; cursor: pointer; transition: all 0.2s;
+}
+.action-btn.primary { background-color: var(--timer-blue); color: #fff; border: none; }
+.action-btn.success { background-color: #28a745; color: #fff; border: none; }
+.action-btn:hover { transform: translateY(-2px); }
+
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 30px; }
+.stat-card { background: var(--card-bg); border: 1px solid var(--border-color); padding: 20px; border-radius: 16px; display: flex; flex-direction: column; gap: 5px; }
+.stat-label { font-size: 0.85rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
+.stat-value { font-size: 1.3rem; font-weight: 800; color: var(--text-main); }
+.stat-value.highlight { color: var(--timer-blue); }
+
+.habits-container { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 20px; margin-bottom: 30px; }
+.habits-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 15px; color: var(--text-main); }
+.habit-tag { display: inline-flex; align-items: center; gap: 8px; background: var(--bg-color); border: 1px solid var(--border-color); padding: 8px 15px; border-radius: 20px; font-size: 0.9rem; font-weight: 600; color: var(--text-main); margin-right: 10px; margin-bottom: 10px; }
+.habit-streak { color: var(--gold); font-weight: 800; }
+
+.profile-tabs { display: flex; border-bottom: 1px solid var(--border-color); margin-bottom: 20px; gap: 30px; }
+.tab-btn { background: none; border: none; padding: 12px 0; font-size: 1rem; font-weight: 700; color: var(--text-muted); cursor: pointer; border-bottom: 3px solid transparent; transition: color 0.2s; }
+.tab-btn.active { color: var(--timer-blue); border-bottom-color: var(--timer-blue); }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+.posts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 15px; }
+.mini-post { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; position: relative; transition: transform 0.2s; cursor: pointer; }
+.mini-post:hover { transform: scale(1.02); }
+.mini-post-img { width: 100%; height: 100%; object-fit: cover; }
+.mini-post-text { padding: 20px; font-size: 0.95rem; text-align: center; color: var(--text-main); font-weight: 600; }
+
+.friends-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; }
+.friend-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 15px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: transform 0.2s; }
+.friend-card:hover { transform: translateY(-2px); }
+.friend-card-pfp { width: 45px; height: 45px; border-radius: 50%; background-color: var(--bg-color); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; background-size: cover; background-position: center; border: 1px solid var(--border-color); flex-shrink: 0; }
+.friend-card-info { display: flex; flex-direction: column; flex-grow: 1; overflow: hidden; }
+.friend-card-name { font-weight: 700; color: var(--text-main); font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.friend-card-lvl { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+.quick-add-btn { background: var(--timer-blue); color: #fff; border: none; padding: 6px 10px; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 0.8rem; margin-top: 8px; align-self: flex-start; }
+
+/* Responsive Adjustments for new pages */
+@media (max-width: 992px) {
+    .dm-layout { position: relative; }
+    .dm-sidebar { width: 100%; height: 100%; position: absolute; top: 0; left: 0; z-index: 1; }
+    .dm-chat-area { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 2; transform: translateX(100%); }
+    .dm-layout.mobile-chat-open .dm-chat-area { transform: translateX(0); }
+    .mobile-back-btn { display: block; } 
+    .chat-header-user { gap: 10px; }
+}
+
+@media (max-width: 768px) {
+    .profile-header-card { flex-direction: column; text-align: center; }
+    .profile-name-row { justify-content: center; }
+    .profile-actions { justify-content: center; }
+    .stats-grid { grid-template-columns: 1fr; }
+    .social-feed-layout { padding: 0 10px 50px 10px; }
+}
+
+/* =============================================================
+   NEW THEMES (Add these below your existing themes)
+   ============================================================= */
+
+/* ASTRONOMY THEME (Deep Space, Stars, Aliens) */
+body.theme-astronomy {
+    --bg-color: #0b0c10;
+    --card-bg: rgba(31, 40, 51, 0.85); /* Translucent cards to see stars behind */
+    --text-main: #c5c6c7;
+    --text-muted: #66fcf1;
+    --accent-primary: #45a29e;
+    --accent-secondary: #2c3e50;
+    --gold: #f3e5f5;
+    --timer-blue: #66fcf1; /* Neon cyan */
+    --timer-shadow: 0 0 30px rgba(102, 252, 241, 0.6);
+    --border-color: #45a29e;
+    --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+
+    /* Inline SVGs for scattered Aliens, Planets, UFOs, and a repeating Starfield */
+    background-image: 
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><text y='80' font-size='60' opacity='0.8'>🛸</text></svg>"),
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><text y='80' font-size='50' opacity='0.7'>👽</text></svg>"),
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><text y='80' font-size='70' opacity='0.6'>🪐</text></svg>"),
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='150' height='150'><circle cx='15' cy='15' r='1.5' fill='%23ffffff' opacity='0.8'/><circle cx='80' cy='60' r='1' fill='%23ffffff' opacity='0.5'/><circle cx='120' cy='130' r='2' fill='%2366fcf1' opacity='0.7'/><circle cx='40' cy='100' r='0.5' fill='%23ffffff' opacity='0.4'/></svg>");
+    background-repeat: no-repeat, no-repeat, no-repeat, repeat;
+    background-position: top 8% right 5%, bottom 10% left 3%, top 40% left 12%, center;
+    background-attachment: fixed;
+}
+
+/* Add a frosted glass effect to astronomy cards */
+body.theme-astronomy .card, body.theme-astronomy .sidebar, body.theme-astronomy .profile-header-card {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+
+/* NATURE THEME (Earthy, Leafy, Soft Greens) */
+body.theme-nature {
+    --bg-color: #e9f5db;
+    --card-bg: rgba(255, 255, 255, 0.95);
+    --text-main: #3a5a40;
+    --text-muted: #588157;
+    --accent-primary: #a3b18a;
+    --accent-secondary: #dad7cd;
+    --gold: #dda15e;
+    --timer-blue: #344e41; /* Deep forest green */
+    --timer-shadow: 0 10px 20px rgba(52, 78, 65, 0.3);
+    --border-color: #a3b18a;
+    --card-shadow: 0 12px 24px rgba(58, 90, 64, 0.1);
+
+    /* Scattered Vines, Flowers, Sprouts, and a faint repeating leaf pattern */
+    background-image: 
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><text y='100' font-size='90' opacity='0.9'>🌿</text></svg>"),
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><text y='80' font-size='70' opacity='0.9'>🌸</text></svg>"),
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><text y='100' font-size='80' opacity='0.9'>🌱</text></svg>"),
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='250' height='250'><text y='150' x='150' font-size='80' opacity='0.03'>🍃</text></svg>");
+    background-repeat: no-repeat, no-repeat, no-repeat, repeat;
+    background-position: bottom 5% right 2%, top 10% left 4%, bottom 15% left 8%, center;
+    background-attachment: fixed;
+}
+
+/* Give cards an organic, leaf-like border shape in nature mode */
+body.theme-nature .card, body.theme-nature .profile-header-card {
+    border-radius: 24px 8px 24px 8px !important;
+}
+
+
+/* RETRO ARCADE THEME (Pixel Art, Hard Shadows, Neon) */
+body.theme-retro {
+    --bg-color: #111111;
+    --card-bg: #000000;
+    --text-main: #39ff14; /* Neon Green */
+    --text-muted: #bbbbbb;
+    --accent-primary: #ff00ff; /* Neon Pink */
+    --accent-secondary: #00ffff; /* Neon Cyan */
+    --gold: #ffff00;
+    --timer-blue: #ff00ff; 
+    --timer-shadow: 6px 6px 0px rgba(255, 0, 255, 1); /* Hard block shadow */
+    --border-color: #39ff14;
+    --card-shadow: 6px 6px 0px rgba(57, 255, 20, 1); /* Hard block shadow */
+
+    /* Scattered Invaders, Joysticks, Pac-Ghosts, and a subtle Grid */
+    background-image: 
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><text y='80' font-size='70' opacity='0.9'>👾</text></svg>"),
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><text y='80' font-size='70' opacity='0.9'>🕹️</text></svg>"),
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><text y='80' font-size='60' opacity='0.9'>👻</text></svg>"),
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><rect width='40' height='40' fill='none' stroke='%2339ff14' stroke-width='1' opacity='0.1'/></svg>");
+    background-repeat: no-repeat, no-repeat, no-repeat, repeat;
+    background-position: top 8% right 5%, bottom 10% left 5%, top 50% left 8%, center;
+    background-attachment: fixed;
+}
+
+/* Force Monospace font and square off all UI elements to simulate 8-bit */
+body.theme-retro, body.theme-retro input, body.theme-retro button, body.theme-retro textarea {
+    font-family: 'Courier New', Courier, monospace !important;
+}
+
+body.theme-retro .card, body.theme-retro .sidebar, body.theme-retro input, 
+body.theme-retro .auth-modal-content, body.theme-retro .profile-header-card, 
+body.theme-retro .blue-pill, body.theme-retro .avatar-circle {
+    border-radius: 0 !important; /* Removes all curves */
+    border: 2px solid var(--border-color);
+}
+
+/* Nature Theme ke liye Creeper Plants Code */
+/* Card Container Setup */
+.theme-nature .card {
+    position: relative; 
+    overflow: hidden; 
+}
+
+/* Ensure text/content stays on top and readable */
+.theme-nature .card > * {
+    position: relative;
+    z-index: 2; 
+}
+
+/* Base style for all SVG creepers */
+.theme-nature .card::before,
+.theme-nature .card::after {
+    content: '';
+    position: absolute;
+    background-size: contain;
+    background-repeat: no-repeat;
+    opacity: 0.6; /* Balanced for visibility and style */
+    z-index: 1;
+    pointer-events: none;
+    transition: transform 0.3s ease;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* =============================================================
+   CUTE-COZY: GHOST SQUAD (MAX RANDOMNESS & SIDE PANEL HI)
+   ============================================================= */
+
+.theme-cute .card { position: relative; overflow: hidden; }
+.theme-cute .card > * { position: relative; z-index: 2; }
+
+/* Base Sticker Style */
+.theme-cute .card::before, .theme-cute .card::after {
+    content: ''; 
+    position: absolute;
+    z-index: 1; 
+    pointer-events: none;
+    opacity: 1; 
+    background-size: contain;
+    background-repeat: no-repeat;
+}
+
+/* =========================================
+   GHOST VARIANTS (Card wise Randomness)
+   ========================================= */
+
+/* 1. Original Cute Ghost (Cards 1, 4, 8) */
+.theme-cute .card:nth-of-type(1)::after,
+.theme-cute .card:nth-of-type(4)::after,
+.theme-cute .card:nth-of-type(8)::after {
+    bottom: 10px; right: 10px; width: 70px; height: 70px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M20,80 Q20,20 50,20 T80,80 Q50,90 20,80' fill='rgba(255, 255, 255, 0.95)' stroke='%23CDB4DB' stroke-width='2'/%3E%3Ccircle cx='40' cy='50' r='4' fill='%23333'/%3E%3Ccircle cx='60' cy='50' r='4' fill='%23333'/%3E%3C/svg%3E");
+    animation: ghostFloat1 5s ease-in-out infinite;
+}
+
+/* 2. Shy Ghost Peeking (Cards 2, 5, 9) */
+.theme-cute .card:nth-of-type(2)::before,
+.theme-cute .card:nth-of-type(5)::before,
+.theme-cute .card:nth-of-type(9)::before {
+    top: -5px; left: 15px; width: 65px; height: 65px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M20,100 Q20,40 50,40 T80,100' fill='rgba(255, 255, 255, 0.9)' stroke='%23BDE0FE' stroke-width='2'/%3E%3Ccircle cx='45' cy='65' r='3' fill='%23333'/%3E%3Ccircle cx='55' cy='65' r='3' fill='%23333'/%3E%3C/svg%3E");
+    animation: ghostFloat2 6s ease-in-out infinite;
+}
+
+/* 3. Winking/Happy Ghost (Cards 3, 6, 10) */
+.theme-cute .card:nth-of-type(3)::after,
+.theme-cute .card:nth-of-type(6)::after,
+.theme-cute .card:nth-of-type(10)::after {
+    bottom: 5px; left: 10px; width: 75px; height: 75px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M20,80 Q20,20 50,20 T80,80 Q50,90 20,80' fill='rgba(255, 255, 255, 0.95)' stroke='%23FFC8DD' stroke-width='2'/%3E%3Cpath d='M35,50 Q40,45 45,50' stroke='%23333' fill='none' stroke-width='2'/%3E%3Ccircle cx='60' cy='50' r='3' fill='%23333'/%3E%3Cpath d='M45,70 Q50,75 55,70' stroke='%23FFB6C1' stroke-width='3' fill='none'/%3E%3C/svg%3E");
+    animation: ghostFloat3 4s ease-in-out infinite;
+}
+
+/* =========================================
+   SIDE PANEL: HI GHOST & SUBTLE VINE
+   ========================================= */
+
+.theme-cute .sidebar { position: relative; }
+
+/* The "Hi" Ghost in Sidebar */
+.theme-cute .sidebar::after {
+    content: '';
+    position: absolute;
+    bottom: 100px; /* Adjust height based on your sidebar nav */
+    right: 15px;
+    width: 60px;
+    height: 60px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M20,80 Q20,20 50,20 T80,80 Q50,90 20,80' fill='rgba(255, 255, 255, 0.9)' stroke='%23CDB4DB' stroke-width='2'/%3E%3Ccircle cx='40' cy='50' r='3' fill='%23333'/%3E%3Ccircle cx='60' cy='50' r='3' fill='%23333'/%3E%3Cpath d='M75,50 Q95,30 85,10' fill='none' stroke='%23CDB4DB' stroke-width='3' stroke-linecap='round'/%3E%3Ctext x='40' y='95' font-family='sans-serif' font-size='12' fill='%23FFB6C1' font-weight='bold'%3EHi!%3C/text%3E%3C/svg%3E");
+    background-size: contain;
+    background-repeat: no-repeat;
+    z-index: 2;
+    animation: ghostFloat1 5s ease-in-out infinite;
+}
+
+/* Subtle Sidebar Line */
+.theme-cute .sidebar::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; width: 25px; height: 100%;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 1000' preserveAspectRatio='none'%3E%3Cpath d='M0,0 Q30,150 5,300 T30,600 T5,900' fill='none' stroke='%23FFB6C1' stroke-width='1' opacity='0.15'/%3E%3C/svg%3E");
+    background-size: 100% 100%;
+    z-index: 0;
+}
+
+/* --- ANIMATIONS --- */
+@keyframes ghostFloat1 {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    33% { transform: translate(10px, -15px) rotate(5deg); }
+    66% { transform: translate(-5px, -10px) rotate(-3deg); }
+}
+
+@keyframes ghostFloat2 {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px) rotate(2deg); }
+}
+
+@keyframes ghostFloat3 {
+    0%, 100% { transform: scale(1) rotate(0); }
+    50% { transform: scale(1.1) rotate(-5deg); }
+}
+
+
+
+/* =============================================================
+   MOBILE FIX: NAVIGATION & GHOST ALIGNMENT
+   ============================================================= */
+
+@media (max-width: 768px) {
+    /* 1. Sidebar (Bottom Nav) Fix */
+    .sidebar {
+        position: fixed !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        width: 100% !important;
+        height: 70px !important; /* Fixed height lock */
+        padding: 0 !important;
+        margin: 0 !important;
+        flex-direction: row !important;
+        justify-content: space-around !important;
+        align-items: center !important;
+        z-index: 1000 !important;
+        background: var(--card-bg) !important;
+        border-top: 1px solid var(--border-color) !important;
+        overflow: visible !important; /* Taaki ghost bahar dikh sake */
+    }
+
+    /* 2. Menu Items Alignment */
+    .nav-menu {
+        flex-direction: row !important;
+        width: 100% !important;
+        height: 100% !important;
+        justify-content: space-around !important;
+        align-items: center !important;
+        margin: 0 !important;
+        gap: 0 !important;
+    }
+
+    /* 3. Sidebar Ghost (The "Hi" Ghost) Fix for Mobile */
+    /* Mobile pe hum isse menu ke upar "float" karwayenge */
+    .theme-cute .sidebar::after {
+        bottom: 80px !important; /* Menu ke thoda upar */
+        right: 20px !important;
+        width: 50px !important;
+        height: 50px !important;
+        transform: rotate(-10deg);
+    }
+
+    /* 4. Background Line Fix for Mobile */
+    .theme-cute .sidebar::before {
+        display: none !important; /* Mobile menu mein line hata dete hain clean look ke liye */
+    }
+
+    /* 5. Main Content Padding Fix */
+    /* Taaki content bottom menu ke peeche na chhup jaye */
+    .main-content {
+        padding-bottom: 90px !important; 
+    }
+}
+
+
+/* =============================================================
+   MOBILE-RESPONSIVE LEADERBOARD FIXES
+   ============================================================= */
+
+/* 1. Container Fix: Prevents the page from expanding horizontally */
+#leaderboardList {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 20px;
+    width: 100%;
+}
+
+/* 2. Responsive Item: Desktop pe row, Mobile pe column wrapping */
+.leaderboard-item {
+    display: flex;
+    align-items: center;
+    background: var(--card-bg, #221e1e);
+    padding: 12px 15px;
+    border-radius: 16px; /* Smooth corners like your cute theme */
+    border: 1px solid var(--border-color, rgba(0,0,0,0.05));
+    flex-wrap: wrap; /* Allows wrapping on small screens */
+    gap: 10px;
+}
+
+/* 3. Info Section: Ensures name doesn't push the stats out */
+.user-info {
+    flex: 1;
+    min-width: 120px; /* Minimum width before stats drop below */
+}
+
+.user-info h3 {
+    font-size: 1rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis; /* Bada naam "..." ban jayega */
+    max-width: 150px;
+}
+
+/* 4. Stats: Mobile pe right-aligned but readable */
+.stats {
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.rating-badge {
+    padding: 4px 10px;
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+/* 5. Message Button: Mobile pe niche ya side mein set karein */
+.dm-action-btn {
+    padding: 8px 10px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+/* --- MOBILE SPECIFIC MEDIA QUERY --- */
+@media (max-width: 600px) {
+    .leaderboard-item {
+        padding: 10px;
+        gap: 8px;
+    }
+
+    .rank {
+        font-size: 1.2rem;
+        width: 30px;
+    }
+
+    .lb-pfp {
+        width: 40px;
+        height: 40px;
+        margin: 0 5px;
+    }
+
+    .objective {
+        display: none; /* Hide objective on tiny screens to save vertical space */
+    }
+
+    /* Floating Chat Modal on Mobile */
+    .chat-modal-overlay {
+        width: 100vw !important;
+        height: 100vh !important;
+        bottom: 0 !important;
+        right: 0 !important;
+        border-radius: 0 !important;
+    }
+}
+
+
+/* =============================================================
+   NATURE THEME: RANDOMIZED & FIXED ORGANIC BRANCHES
+   ============================================================= */
+
+/* 1. Base Setup: Content Protection */
+.theme-nature .card {
+    position: relative;
+    overflow: hidden;
+    /* Give cards an organic, leaf-like border shape in nature mode */
+    border-radius: 24px 8px 24px 8px !important;
+    transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* Ensure text stays on top */
+.theme-nature .card > * {
+    position: relative;
+    z-index: 2; 
+}
+
+/* Elements Base Style */
+.theme-nature .card::before, .theme-nature .card::after {
+    content: ''; 
+    position: absolute;
+    z-index: 1; /* Background mein lock */
+    pointer-events: none;
+    background-size: contain;
+    background-repeat: no-repeat;
+    opacity: 0.6; /* Balanced visibility */
+}
+
+/* ============================================================
+   UNIQUE BRANCHES (CARDS ONLY - No Repetition)
+   ============================================================ */
+
+/* Branch 1: Card 1 (Top-Left Winding Vine) */
+.theme-nature .card:nth-of-type(1)::before {
+    top: -10px; left: -10px; width: 120px; height: 120px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M0,0 Q30,10 20,50 T60,80' stroke='%232d5a27' stroke-width='2' fill='none'/%3E%3Ccircle cx='20' cy='50' r='4' fill='%234a7c44'/%3E%3C/svg%3E");
+}
+
+/* Branch 2: Card 2 (Top-Right Hanging Ivy) */
+.theme-nature .card:nth-of-type(2)::after {
+    top: -10px; right: -10px; width: 100px; height: 150px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 150'%3E%3Cpath d='M100,0 C80,40 100,80 60,130' stroke='%231b3c18' stroke-width='2' fill='none'/%3E%3Cellipse cx='60' cy='130' rx='7' ry='4' fill='%235d8a56'/%3E%3C/svg%3E");
+}
+
+/* Branch 3: Card 3 (Bottom-Left Wild Grass/Sharp Grass) */
+.theme-nature .card:nth-of-type(3)::before {
+    bottom: -5px; left: -5px; width: 140px; height: 80px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 80'%3E%3Cpath d='M0,80 Q20,10 40,80 M15,80 Q45,30 70,80 M40,80 Q80,0 120,80' stroke='%232d5a27' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+}
+
+/* Branch 4: Card 4 (Bottom-Right Double Spiral Vine) */
+.theme-nature .card:nth-of-type(4)::after {
+    bottom: -10px; right: -10px; width: 110px; height: 110px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M100,100 Q70,50 30,80 Q0,40 20,10' stroke='%233e6b38' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+}
+
+/* ============================================================
+   BACKGROUND: LONG FLOWING VINES (Fixed on Background Container)
+   ============================================================ */
+
+.theme-nature .main-content::before {
+    content: '';
+    position: absolute;
+    top: 10%;
+    left: -5%;
+    width: 100%;
+    height: 100%;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' preserveAspectRatio='none'%3E%3Cpath d='M0,200 Q250,50 500,200 T1000,200 M0,500 Q300,700 600,400 T1000,600' fill='none' stroke='%23a3b18a' stroke-width='2' opacity='0.1'/%3E%3C/svg%3E");
+    z-index: 0;
+    pointer-events: none;
+    background-attachment: fixed;
+}
+
+/* ============================================================
+   SIDE PANEL: LONG SIDE CREEPER (Fixed Position)
+   ============================================================ */
+
+.theme-nature .sidebar::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 35px; /* Stretches along the side */
+    height: 100%; /* Long creeper */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 1000' preserveAspectRatio='none'%3E%3Cpath d='M0,0 Q40,100 10,200 T40,400 T10,600 T40,800 T10,1000' stroke='%232d5a27' stroke-width='2' fill='none'/%3E%3Ccircle cx='20' cy='150' r='3' fill='%234a7c44'/%3E%3Ccircle cx='20' cy='550' r='3' fill='%232d5a27'/%3E%3C/svg%3E");
+    background-size: 100% 100%;
+    opacity: 0.3;
+    z-index: 1;
+    pointer-events: none;
+}
+
+
+
+/* FLOATING TIMER PILL */
+#timerDisplay.timer-pill {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background-color: var(--primary-color, #58a6ff);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 50px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    z-index: 10000;
+    cursor: grab;
+    font-family: monospace;
+    user-select: none;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(5px);
+}
+
+#timerDisplay.timer-pill:active { cursor: grabbing; }
+
+#timerText {
+    font-size: 24px;
+    font-weight: 800;
+    min-width: 80px;
+    text-align: center;
+}
+
+#timerDisplay.timer-pill button {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: white;
+    padding: 6px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 14px;
+}
+#timerDisplay.timer-pill button:hover { background: rgba(255, 255, 255, 0.4); }
+.drag-handle { opacity: 0.5; font-size: 18px; margin-right: -5px; }
+
+/* =============================================================
+   THEME: NERD LIGHT (UNIQUE PHYSICS & CHEM ELEMENTS)
+   ============================================================= */
+
+/* Base card behavior */
+.theme-nerd-light .card { 
+    position: relative; 
+    overflow: hidden; 
+}
+
+.theme-nerd-light .card > * { 
+    position: relative; 
+    z-index: 2; 
+}
+
+/* Base Sticker Style */
+.theme-nerd-light .card::before, .theme-nerd-light .card::after {
+    content: ''; 
+    position: absolute;
+    z-index: 1; 
+    pointer-events: none;
+    opacity: 1; /* High Intensity */
+    background-size: contain;
+    background-repeat: no-repeat;
+}
+
+/* ============================================================
+   TARGETING UNIQUE DIVS (CARDS 1-10)
+   ============================================================ */
+
+/* 1. PHYSICS: Light Refraction/Prism (Card 1) */
+.theme-nerd-light .card:nth-of-type(1)::after {
+    top: 5px; right: 5px; width: 80px; height: 80px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50,20 L80,80 H20 Z' fill='none' stroke='black' stroke-width='3'/%3E%3Cpath d='M0,60 L50,50 L100,40' stroke='%230056b3' stroke-width='2'/%3E%3Cpath d='M50,50 L100,60' stroke='red' stroke-width='1'/%3E%3Cpath d='M50,50 L100,70' stroke='violet' stroke-width='1'/%3E%3C/svg%3E");
+}
+
+/* 2. CHEMISTRY: Benzene Ring (Card 2) */
+.theme-nerd-light .card:nth-of-type(2)::before {
+    bottom: 5px; left: 10px; width: 75px; height: 75px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50,10 L85,30 V70 L50,90 L15,70 V30 Z' fill='none' stroke='%231e7e34' stroke-width='3'/%3E%3Ccircle cx='50' cy='50' r='25' fill='none' stroke='%231e7e34' stroke-width='2' stroke-dasharray='5,5'/%3E%3C/svg%3E");
+}
+
+/* 3. PHYSICS: Newton's Cradle (Card 3) */
+.theme-nerd-light .card:nth-of-type(3)::after {
+    bottom: 5px; right: 10px; width: 90px; height: 60px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60'%3E%3Cpath d='M20,10 H80' stroke='black' stroke-width='4'/%3E%3Cline x1='30' y1='10' x2='30' y2='40' stroke='black'/%3E%3Cline x1='50' y1='10' x2='50' y2='40' stroke='black'/%3E%3Cline x1='70' y1='10' x2='70' y2='40' stroke='black'/%3E%3Ccircle cx='30' cy='45' r='5' fill='%230056b3'/%3E%3Ccircle cx='50' cy='45' r='5' fill='%230056b3'/%3E%3Ccircle cx='70' cy='45' r='5' fill='%230056b3'/%3E%3C/svg%3E");
+}
+
+/* 4. CHEMISTRY: Bunsen Burner (Card 4) */
+.theme-nerd-light .card:nth-of-type(4)::before {
+    top: 5px; left: 5px; width: 70px; height: 70px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M40,90 H60 L55,40 H45 Z' fill='%238b949e'/%3E%3Cpath d='M50,40 Q60,20 50,0 Q40,20 50,40' fill='%230056b3' opacity='0.7'/%3E%3C/svg%3E");
+}
+
+/* 5. PHYSICS: Sine Wave/Frequency (Card 5) */
+.theme-nerd-light .card:nth-of-type(5)::after {
+    bottom: 10px; left: 10px; width: 100px; height: 40px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40'%3E%3Cpath d='M0,20 Q12.5,0 25,20 T50,20 T75,20 T100,20' fill='none' stroke='%23d29922' stroke-width='3'/%3E%3C/svg%3E");
+}
+
+/* 6. CHEMISTRY: DNA Helix (Card 6) */
+.theme-nerd-light .card:nth-of-type(6)::before {
+    top: 10px; right: 10px; width: 50px; height: 90px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 100'%3E%3Cpath d='M10,10 Q40,50 10,90' fill='none' stroke='black' stroke-width='2'/%3E%3Cpath d='M40,10 Q10,50 40,90' fill='none' stroke='%231e7e34' stroke-width='2'/%3E%3Cline x1='15' y1='30' x2='35' y2='30' stroke='black' stroke-width='1'/%3E%3Cline x1='15' y1='70' x2='35' y2='70' stroke='black' stroke-width='1'/%3E%3C/svg%3E");
+}
+
+/* 7. PHYSICS: Magnetic Field (Card 7) */
+.theme-nerd-light .card:nth-of-type(7)::after {
+    top: 5px; left: 5px; width: 80px; height: 80px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='40' y='30' width='20' height='40' fill='none' stroke='black' stroke-width='2'/%3E%3Cellipse cx='50' cy='50' rx='40' ry='20' fill='none' stroke='%230056b3' stroke-width='1' opacity='0.5'/%3E%3Cellipse cx='50' cy='50' rx='30' ry='10' fill='none' stroke='%230056b3' stroke-width='1' opacity='0.5'/%3E%3C/svg%3E");
+}
+
+/* 8. CHEMISTRY: Periodic Table Tile - Gold (Card 8) */
+.theme-nerd-light .card:nth-of-type(8)::before {
+    bottom: 5px; right: 5px; width: 65px; height: 65px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='10' y='10' width='80' height='80' fill='none' stroke='%23d29922' stroke-width='3'/%3E%3Ctext x='50' y='55' text-anchor='middle' font-family='serif' font-size='30' fill='%23d29922' font-weight='bold'%3EAu%3C/text%3E%3Ctext x='50' y='75' text-anchor='middle' font-family='serif' font-size='12' fill='%23d29922'%3E79%3C/text%3E%3C/svg%3E");
+}
+
+/* 9. PHYSICS: Pulley System (Card 9) */
+.theme-nerd-light .card:nth-of-type(9)::after {
+    top: 10px; right: 10px; width: 60px; height: 80px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='30' r='15' fill='none' stroke='black' stroke-width='3'/%3E%3Cline x1='35' y1='30' x2='35' y2='80' stroke='black' stroke-width='2'/%3E%3Cline x1='65' y1='30' x2='65' y2='60' stroke='black' stroke-width='2'/%3E%3Crect x='55' y='60' width='20' height='20' fill='%230056b3'/%3E%3C/svg%3E");
+}
+
+/* 10. CHEMISTRY: Molecular Structure H2O (Card 10) */
+.theme-nerd-light .card:nth-of-type(10)::before {
+    bottom: 10px; left: 10px; width: 80px; height: 60px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 80'%3E%3Ccircle cx='50' cy='30' r='15' fill='%231e7e34'/%3E%3Ccircle cx='25' cy='60' r='10' fill='black'/%3E%3Ccircle cx='75' cy='60' r='10' fill='black'/%3E%3Cline x1='40' y1='40' x2='25' y2='60' stroke='black' stroke-width='4'/%3E%3Cline x1='60' y1='40' x2='75' y2='60' stroke='black' stroke-width='4'/%3E%3C/svg%3E");
+}
+
+
+/* =========================================
+   1. GLOBAL UTILITIES & ANIMATIONS
+   ========================================= */
+.hidden {
+    display: none !important;
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* =========================================
+   2. BUTTONS & INPUTS
+   ========================================= */
+#saveTargetBtn, #saveProfileBtn {
+    transition: transform 0.1s, background-color 0.3s;
+    cursor: pointer;
+}
+
+.btn-logout {
+    font-weight: bold;
+    background-color: #EF4444;
+    color: white;
+}
+
+.btn-success {
+    background-color: #10B981 !important;
+    color: white !important;
+}
+
+.btn-error {
+    background-color: #EF4444 !important;
+    color: white !important;
+}
+
+.btn-delete-habit {
+    background: #fee2e2;
+    color: #ef4444;
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-weight: bold;
+    transition: background 0.2s;
+}
+
+.btn-delete-habit:hover {
+    background: #fca5a5;
+}
+
+/* =========================================
+   3. PROFILE & OBJECTIVE & HABITS (BASIC UI)
+   ========================================= */
+.has-pfp {
+    background-size: cover;
+    background-position: center;
+}
+
+.objective-text {
+    color: var(--text-main, #333);
+    font-weight: 800;
+    font-size: 1.1rem;
+}
+
+.objective-placeholder {
+    color: #888;
+    font-style: italic;
+}
+
+.habit-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 15px;
+    background: var(--bg-card, #f8f9fa);
+    color: var(--text-main, #333);
+    margin-bottom: 8px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    transition: transform 0.2s;
+}
+
+.habit-name {
+    font-weight: 700;
+}
+
+/* =========================================
+   4. ANALYTICS DASHBOARD LAYOUT
+   ========================================= */
+.analytics-dashboard {
+    animation: slideUp 0.4s ease-out;
+}
+
+.analytics-header-ribbon {
+    background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+}
+
+.ribbon-title {
+    font-weight: 800;
+    font-size: 1.1rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.ribbon-date {
+    font-size: 0.85rem;
+    opacity: 0.9;
+    font-weight: 600;
+}
+
+.analytics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+/* =========================================
+   5. STAT CARDS
+   ========================================= */
+.stat-card {
+    background: #ffffff;
+    padding: 20px;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    text-align: center;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+    transition: transform 0.2s;
+    cursor: default;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+}
+
+.stat-icon {
+    font-size: 2rem;
+    margin-bottom: 10px;
+}
+
+.stat-title {
+    margin: 0;
+    font-size: 0.85rem;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.stat-value {
+    margin: 8px 0 5px;
+    font-size: 2rem;
+    font-weight: 900;
+    color: #0f172a;
+}
+
+.stat-subtitle {
+    margin: 0;
+    font-size: 0.8rem;
+    color: #94a3b8;
+    font-weight: 600;
+}
+
+.stat-unit {
+    font-size: 1rem;
+    color: #64748b;
+    margin-left: 4px;
+}
+
+/* Text Colors for Efficiency */
+.eff-high { color: #10B981; }
+.eff-med  { color: #F59E0B; }
+.eff-low  { color: #EF4444; }
+
+/* =========================================
+   6. PROGRESS BARS
+   ========================================= */
+.progress-track {
+    width: 100%;
+    height: 6px;
+    background: #f1f5f9;
+    border-radius: 3px;
+    margin-top: 12px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    transition: width 1s ease-out;
+}
+
+/* Background Colors for Progress Fills */
+.progress-fill.eff-high, .progress-fill.bar-high { background-color: #10B981; }
+.progress-fill.eff-med,  .progress-fill.bar-med  { background-color: #F59E0B; }
+.progress-fill.eff-low,  .progress-fill.bar-low  { background-color: #EF4444; }
+
+/* =========================================
+   7. HABIT CONSISTENCY SECTION
+   ========================================= */
+.habit-consistency-card {
+    background: #ffffff;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    overflow: hidden;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+}
+
+.habit-card-header {
+    padding: 15px 20px;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.habit-card-title {
+    margin: 0;
+    font-size: 1.05rem;
+    color: #334155;
+    font-weight: 800;
+}
+
+.habit-list-container {
+    display: flex;
+    flex-direction: column;
+}
+
+.habit-report-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 15px;
+    border-bottom: 1px solid #f1f5f9;
+    background: #ffffff;
+    transition: background 0.2s;
+}
+
+.habit-report-row:last-child {
+    border-bottom: none;
+}
+
+.habit-report-name {
+    color: #334155;
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+/* Habit Badges (Today/Specific Date view) */
+.badge {
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-weight: 800;
+    font-size: 0.85rem;
+}
+
+.badge-neutral {
+    background: #e2e8f0;
+    color: #475569;
+}
+
+.badge-success {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.badge-error {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+/* Habit Progress Elements (Week/Month view) */
+.habit-progress-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.habit-fraction {
+    font-weight: 800;
+    color: #475569;
+    font-size: 0.9rem;
+}
+
+/* specific track sizing for the habit rows */
+.habit-progress-wrapper .progress-track {
+    width: 60px;
+    height: 8px;
+    margin-top: 0; 
+    border-radius: 4px;
+    background: #e2e8f0;
+}
+
+.empty-state {
+    padding: 20px;
+    text-align: center;
+    color: #94a3b8;
+    font-style: italic;
+}
+
+
+/* =========================================
+   GAMIFY THEME (ARCADE / NEON STYLE)
+   ========================================= */
+.theme-gamify {
+    --bg-main: #1a1a2e;        /* Deep dark blue/purple bg */
+    --bg-card: #16213e;        /* Slightly lighter card bg */
+    --text-main: #e94560;      /* Neon red/pink text */
+    --text-muted: #a1a1aa;     
+    --primary-color: #e94560;  /* Neon red/pink */
+    --accent-color: #0f3460;   /* Deep accent */
+    --border-color: #e94560;   /* Neon borders */
+}
+
+/* DARK THEME (Agar ye bhi nahi hai toh daal lena) */
+.theme-dark {
+    --bg-main: #111827;
+    --bg-card: #1f2937;
+    --text-main: #f9fafb;
+    --text-muted: #9ca3af;
+    --primary-color: #3b82f6;
+    --border-color: #374151;
+}
+
+
+/* =========================================
+   GAMIFY / ARCADE THEME 🎮
+   ========================================= */
+.theme-gamify {
+    --bg-color: #1a1a2e;       /* Deep arcade background */
+    --card-bg: #16213e;        /* Slightly lighter card background */
+    --text-main: #e94560;      /* Neon Pink/Red text */
+    --text-muted: #a1a1aa;     /* Gray for subtitles */
+    --primary-color: #e94560;  /* Main buttons */
+    --accent-color: #0f3460;   /* Secondary elements */
+    --border-color: #e94560;   /* Neon glowing borders */
+    --timer-blue: #0f3460;     /* For timer/shop active tabs */
+    --gold: #f1c40f;           /* For coins/shop buttons */
+    --shadow-sm: 0 4px 10px rgba(233, 69, 96, 0.2); /* Neon shadow */
+}
+
+/* Optional: Agar cards pe halka neon glow chahiye */
+.theme-gamify .card, 
+.theme-gamify .shop-item-card {
+    box-shadow: 0 0 10px rgba(233, 69, 96, 0.1);
+}

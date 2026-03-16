@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <script>
+    (function() {
+        try {
+            // Ab seedha 'architect_theme' check karega (fast load ke liye)
+            const savedTheme = localStorage.getItem('architect_theme');
+            if (savedTheme) {
+                document.documentElement.className = 'theme-' + savedTheme;
+                document.addEventListener('DOMContentLoaded', () => {
+                    document.body.className = 'theme-' + savedTheme;
+                });
+            }
+        } catch (e) { console.error("Theme flash fix error", e); }
+    })();
+</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Community | Architect OS</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- LAYOUT & SPACING --- */
+        .social-feed-layout {
+            max-width: 550px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 30px; 
+            padding-bottom: 50px;
+        }
+
+        /* --- POST CREATOR --- */
+        .create-post-card {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .post-input-top { display: flex; gap: 15px; }
+        .post-input-area { flex-grow: 1; display: flex; flex-direction: column; }
+        
+        .post-input-area textarea {
+            width: 100%;
+            border: none;
+            resize: none;
+            font-family: inherit;
+            font-size: 1.05rem;
+            outline: none;
+            color: var(--text-main, #333);
+            background: transparent;
+            min-height: 50px;
+            padding-top: 8px;
+        }
+
+        #imagePreviewContainer {
+            position: relative;
+            display: none;
+            margin-top: 15px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #e1e4e8;
+        }
+
+        #imagePreview { width: 100%; display: block; max-height: 400px; object-fit: cover; }
+
+        #removeImageBtn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .post-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid #f1f3f5;
+            padding-top: 15px;
+        }
+
+        .image-upload-btn {
+            background: none;
+            color: var(--text-muted, #777);
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: color 0.2s;
+            font-size: 0.95rem;
+        }
+
+        .image-upload-btn:hover { color: var(--primary-color, #4a90e2); }
+        .image-upload-btn svg { width: 20px; height: 20px; }
+
+        /* --- POST CARD & ANIMATIONS --- */
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .social-post-card {
+            animation: slideUpFade 0.4s ease-out forwards;
+            overflow: hidden; 
+            padding: 0; 
+        }
+
+        .post-header-pad {
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .post-pfp {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            background-size: cover;
+            background-position: center;
+            flex-shrink: 0;
+            border: 1px solid #f1f3f5;
+        }
+
+        .post-user-info { display: flex; flex-direction: column; flex-grow: 1; }
+
+        .post-username {
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--text-main, #333);
+        }
+
+        .post-username a { text-decoration: none; color: inherit; transition: color 0.2s; }
+        .post-username a:hover { color: var(--primary-color, #4a90e2); }
+
+        .post-time { font-size: 0.8rem; color: var(--text-muted, #777); margin-top: 2px; }
+
+        .post-image {
+            width: 100%;
+            max-height: 500px;
+            object-fit: cover;
+            display: block;
+            background: #fafbfc;
+        }
+
+        .post-body-pad { padding: 20px; }
+
+        .post-actions-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        /* SVG Icon Animations */
+        @keyframes heartPop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            color: var(--text-main, #333);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.1s;
+        }
+
+        .icon-btn:active { transform: scale(0.9); }
+        .icon-btn svg { width: 26px; height: 26px; stroke-width: 2; transition: all 0.2s; }
+        
+        .icon-btn:hover svg { stroke: var(--primary-color, #4a90e2); }
+
+        .icon-btn.liked svg {
+            animation: heartPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            fill: #e0245e;
+            stroke: #e0245e;
+        }
+
+        .post-likes-count { font-weight: 700; font-size: 0.95rem; margin-bottom: 8px; }
+
+        .post-caption {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            word-wrap: break-word;
+            margin-bottom: 15px;
+        }
+
+        .post-caption span { font-weight: 700; margin-right: 5px; }
+
+        /* --- COMMENT SECTION --- */
+        .comments-section {
+            border-top: 1px solid #f1f3f5;
+            padding-top: 15px;
+            margin-top: 15px;
+        }
+
+        .comments-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 15px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .comment-item { font-size: 0.9rem; line-height: 1.4; }
+        .comment-item span { font-weight: 700; margin-right: 5px; }
+
+        .comment-input-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .comment-input-row input {
+            flex-grow: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            font-size: 0.95rem;
+            padding: 5px 0;
+            color: var(--text-main, #333);
+        }
+
+        .comment-input-row button {
+            background: none;
+            border: none;
+            color: var(--primary-color, #4a90e2);
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .comment-input-row button:disabled { color: #ccc; cursor: not-allowed; }
+
+    </style>
+</head>
+
+<body>
+
+    <div id="appWrapper">
+        <div class="app-container">
+
+            <aside class="sidebar">
+                <div class="profile-section">
+                    <div class="avatar-circle" id="userPfpDisplay">🏗️</div>
+                    <h3 id="userNameDisplay">Architect</h3>
+                    <p id="userUsernameDisplay">@architect_01</p>
+                    <div class="level-badge" id="lvlBadge">Lvl 1</div>
+                </div>
+
+                  <nav class="nav-menu">
+                    <a href="index.html" class="nav-item">
+                        <img src="assets/icon-dashboard.png" class="nav-icon-img" alt="Dashboard">
+                        <span class="nav-text">Dashboard</span>
+                    </a>
+                   <a href="social.html" class="nav-item  active">
+                        <img src="assets/icon-social.png" class="nav-icon-img" alt="Social">
+                        <span class="nav-text">Social</span>
+                    </a>
+                    <a href="leaderboard.html" class="nav-item">
+                        <img src="assets/icon-leaderboard.png" class="nav-icon-img">
+                        <span class="nav-text">leaderboard</span>
+
+
+                        <a href="shop.html" class="nav-item">
+                            <img src="assets/icon-shop.png" class="nav-icon-img" alt="Shop">
+                            <span class="nav-text">Shop</span>
+                        </a> 
+                        <a href="settings.html" class="nav-item">
+                            <img src="assets/icon-settings.png" class="nav-icon-img">
+                            <span class="nav-text">Settings</span>
+
+
+                        </a>
+                    </a>
+                </nav>
+            </aside>
+
+            <main class="main-content">
+                <header class="top-bar">
+                    <div class="brand-header">
+                        <img src="assets/logo.png" alt="Logo" class="app-logo-inline">
+                        <div class="header-text">
+                            <h1>Community</h1>
+                            <p class="subtitle">Share your journey, Architect.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="currency-badges" style="display: flex; align-items: center; gap: 10px;">
+                        <div class="badge xp-badge"><span id="user-xp">0</span> XP</div>
+                        <div class="badge coin-badge"><span id="user-coins">0</span> 💰</div>
+                        
+                        <a href="messages.html" class="badge" title="Messages" style="text-decoration: none; cursor: pointer; display: flex; align-items: center; gap: 5px; background: var(--card-bg, #fff); border: 1px solid #e1e4e8; color: var(--text-main, #333);">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px;">
+                                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                            </svg>
+                            <span style="font-weight: 600;">Chat</span>
+                        </a>
+                    </div>
+                </header>
+
+                <div class="dashboard-grid" style="display: block;">
+                    
+                    <div class="social-feed-layout">
+                        
+                        <div class="card create-post-card">
+                            <form id="createPostForm">
+                                <div class="post-input-top">
+                                    <div class="post-pfp" id="postBoxPfp">🏗️</div>
+                                    <div class="post-input-area">
+                                        <textarea id="postInput" placeholder="What are you focusing on?" required></textarea>
+                                        
+                                        <input type="file" id="imageUpload" accept="image/jpeg, image/png, image/webp" style="display: none;">
+                                        
+                                        <div id="imagePreviewContainer">
+                                            <button type="button" id="removeImageBtn">
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                                            </button>
+                                            <img id="imagePreview" src="" alt="Preview">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="post-actions">
+                                    <button type="button" class="image-upload-btn" onclick="document.getElementById('imageUpload').click()">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                                        Add Photo
+                                    </button>
+                                    <button type="submit" class="btn primary-btn" id="submitPostBtn">Post</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div id="socialFeed" style="display: flex; flex-direction: column; gap: 30px;">
+                            <div class="loading" style="text-align: center; color: #777;">Loading feed... 🌍</div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <script type="module" src="app.js"></script>
+
+    <script type="module">
+        import { db, auth } from './firebase-config.js';
+        import { collection, addDoc, query, orderBy, limit, onSnapshot, serverTimestamp, doc, updateDoc, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+        let currentUserUid = null;
+        let localUserData = {};
+        let compressedImageBase64 = null; 
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                currentUserUid = user.uid;
+                localUserData = window.getDB(); 
+                
+                const pfpBox = document.getElementById('postBoxPfp');
+                if (localUserData.pfp) {
+                    pfpBox.style.backgroundImage = `url('${localUserData.pfp}')`;
+                    pfpBox.textContent = '';
+                }
+                loadFeed();
+            }
+        });
+
+        // Image Selection
+        const imageUpload = document.getElementById('imageUpload');
+        const previewContainer = document.getElementById('imagePreviewContainer');
+        const previewImage = document.getElementById('imagePreview');
+
+        imageUpload.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const MAX_WIDTH = 800; 
+                    let scaleSize = 1;
+
+                    if (img.width > MAX_WIDTH) scaleSize = MAX_WIDTH / img.width;
+
+                    canvas.width = img.width * scaleSize;
+                    canvas.height = img.height * scaleSize;
+
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                    compressedImageBase64 = canvas.toDataURL('image/jpeg', 0.6);
+                    previewImage.src = compressedImageBase64;
+                    previewContainer.style.display = 'block';
+                }
+                img.src = event.target.result;
+            }
+            reader.readAsDataURL(file);
+        });
+
+        document.getElementById('removeImageBtn').addEventListener('click', () => {
+            compressedImageBase64 = null;
+            previewContainer.style.display = 'none';
+            imageUpload.value = ''; 
+        });
+
+        // Submit Post
+        document.getElementById('createPostForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const input = document.getElementById('postInput');
+            const btn = document.getElementById('submitPostBtn');
+            const text = input.value.trim();
+
+            if (!text || !currentUserUid) return;
+
+            btn.disabled = true;
+            btn.textContent = "Posting...";
+
+            try {
+                await addDoc(collection(db, "social_posts"), {
+                    uid: currentUserUid,
+                    username: localUserData.username || 'Architect',
+                    pfp: localUserData.pfp || '',
+                    text: text,
+                    imageUrl: compressedImageBase64 || null, 
+                    likes: [], 
+                    comments: [], // Initialize empty comments array
+                    timestamp: serverTimestamp()
+                });
+
+                input.value = ''; 
+                compressedImageBase64 = null;
+                previewContainer.style.display = 'none';
+                imageUpload.value = '';
+            } catch (error) {
+                console.error("Error creating post:", error);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Post";
+            }
+        });
+
+        // Load Feed
+        function loadFeed() {
+            const feedContainer = document.getElementById('socialFeed');
+            const q = query(collection(db, "social_posts"), orderBy("timestamp", "desc"), limit(30));
+
+            onSnapshot(q, (snapshot) => {
+                feedContainer.innerHTML = '';
+                
+                if (snapshot.empty) {
+                    feedContainer.innerHTML = '<div style="text-align: center; padding: 40px; color: #777;">No posts yet. Break the ice! 📸</div>';
+                    return;
+                }
+
+                snapshot.forEach((docSnapshot) => {
+                    const post = docSnapshot.data();
+                    const postId = docSnapshot.id;
+
+                    const pfpStyle = post.pfp ? `background-image: url('${post.pfp}'); color: transparent;` : '';
+                    const pfpText = post.pfp ? '' : '🏗️';
+                    const timeDisplay = post.timestamp ? timeAgo(post.timestamp.toDate()) : 'Just now';
+                    
+                    const hasLiked = post.likes && post.likes.includes(currentUserUid);
+                    const likeClass = hasLiked ? 'liked' : '';
+                    const likeCount = post.likes ? post.likes.length : 0;
+
+                    const imageHtml = post.imageUrl ? `<img src="${post.imageUrl}" class="post-image" alt="Post photo">` : '';
+
+                    // Generate Comments HTML
+                    let commentsHtml = '';
+                    if (post.comments && post.comments.length > 0) {
+                        commentsHtml = post.comments.map(c => `
+                            <div class="comment-item">
+                                <span><a href="profile.html?uid=${c.uid}" style="text-decoration:none; color:inherit;">@${c.username}</a></span> ${escapeHTML(c.text)}
+                            </div>
+                        `).join('');
+                    }
+
+                    // HEART SVG
+                    const heartSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>`;
+
+                    // COMMENT SVG
+                    const commentSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>`;
+
+                    const postEl = document.createElement('div');
+                    postEl.className = 'card social-post-card';
+                    postEl.innerHTML = `
+                        <div class="post-header-pad">
+                            <div class="post-pfp" style="${pfpStyle}">${pfpText}</div>
+                            <div class="post-user-info">
+                                <div class="post-username"><a href="profile.html?uid=${post.uid || ''}">@${post.username}</a></div>
+                                <div class="post-time">${timeDisplay}</div>
+                            </div>
+                        </div>
+
+                        ${imageHtml}
+
+                        <div class="post-body-pad">
+                            <div class="post-actions-row">
+                                <button class="icon-btn ${likeClass}" onclick="window.toggleLike('${postId}', ${hasLiked})">${heartSvg}</button>
+                                <button class="icon-btn" onclick="document.getElementById('comment-input-${postId}').focus()">${commentSvg}</button>
+                            </div>
+
+                            <div class="post-likes-count">${likeCount} likes</div>
+
+                            <div class="post-caption">
+                                <span><a href="profile.html?uid=${post.uid || ''}" style="text-decoration:none; color:inherit;">@${post.username}</a></span> ${escapeHTML(post.text)}
+                            </div>
+
+                            <div class="comments-section">
+                                <div class="comments-list">${commentsHtml}</div>
+                                <div class="comment-input-row">
+                                    <input type="text" id="comment-input-${postId}" placeholder="Add a comment..." onkeypress="if(event.key==='Enter') window.addComment('${postId}')">
+                                    <button onclick="window.addComment('${postId}')">Post</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+
+                    feedContainer.appendChild(postEl);
+                });
+            });
+        }
+
+        // Global Action: Toggle Like
+        window.toggleLike = async function(postId, currentlyLiked) {
+            if (!currentUserUid) return;
+            const postRef = doc(db, "social_posts", postId);
+            try {
+                if (currentlyLiked) {
+                    await updateDoc(postRef, { likes: arrayRemove(currentUserUid) });
+                } else {
+                    await updateDoc(postRef, { likes: arrayUnion(currentUserUid) });
+                }
+            } catch (error) { console.error("Error toggling like:", error); }
+        };
+
+        // Global Action: Add Comment
+        window.addComment = async function(postId) {
+            if (!currentUserUid) return;
+            const input = document.getElementById(`comment-input-${postId}`);
+            const text = input.value.trim();
+            if (!text) return;
+
+            input.value = 'Posting...';
+            input.disabled = true;
+
+            const newComment = {
+                uid: currentUserUid,
+                username: localUserData.username || 'Architect',
+                text: text,
+                timestamp: Date.now() // Use client timestamp for simple sorting if needed
+            };
+
+            try {
+                const postRef = doc(db, "social_posts", postId);
+                await updateDoc(postRef, {
+                    comments: arrayUnion(newComment)
+                });
+            } catch (error) {
+                console.error("Error adding comment:", error);
+                input.value = text; 
+                input.disabled = false;
+            }
+        };
+
+        // Helpers
+        function timeAgo(date) {
+            const seconds = Math.floor((new Date() - date) / 1000);
+            let interval = seconds / 31536000;
+            if (interval > 1) return Math.floor(interval) + "y";
+            interval = seconds / 2592000;
+            if (interval > 1) return Math.floor(interval) + "mo";
+            interval = seconds / 86400;
+            if (interval > 1) return Math.floor(interval) + "d";
+            interval = seconds / 3600;
+            if (interval > 1) return Math.floor(interval) + "h";
+            interval = seconds / 60;
+            if (interval > 1) return Math.floor(interval) + "m";
+            return Math.floor(seconds) + "s";
+        }
+
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+    </script>
+    
+</body>
+
+</html>
